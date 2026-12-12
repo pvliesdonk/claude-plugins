@@ -10,6 +10,7 @@ import threading
 import time
 
 import pytest
+
 from conftest import write_ini
 
 _GUARD = ("-p", "size_guard")

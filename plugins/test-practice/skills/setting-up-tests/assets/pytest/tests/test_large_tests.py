@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from conftest import write_ini
 
 _CONFTEST = """import pytest
