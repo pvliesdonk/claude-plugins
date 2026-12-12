@@ -32,7 +32,7 @@ def _copy(src: Path, dest: Path) -> None:
         src,
         dest,
         dirs_exist_ok=True,
-        ignore=shutil.ignore_patterns("__pycache__", "uv.lock", ".venv"),
+        ignore=shutil.ignore_patterns("__pycache__", ".venv"),
     )
 
 

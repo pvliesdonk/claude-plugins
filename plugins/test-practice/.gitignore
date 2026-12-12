@@ -4,3 +4,4 @@ uv.lock
 .pytest_cache/
 .hypothesis/
 .venv/
+!skills/setting-up-tests/tests/fixtures/greenfield/uv.lock
