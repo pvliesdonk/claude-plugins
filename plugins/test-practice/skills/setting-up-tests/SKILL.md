@@ -118,8 +118,10 @@ When the project already has copied assets or a Testing section:
 
 - Compare the version line in each copied asset (`Part of the test-practice
   plugin, version X`) with the plugin's copy in `assets/`, and report both.
-- Offer to replace each older copy whole with the current file. Never merge
-  by hand; a project that edited a copy has local changes to move into ini
+- Offer to replace each older copy whole with the current file, and replace
+  it only once the user agrees. A request to bring the setup up to date is
+  that agreement; when the user cannot answer otherwise, list the
+  replacements in your report and leave the copies. Never merge by hand; a project that edited a copy has local changes to move into ini
   options or its own plugin first.
 - Name what is new in the upgrade (for example `require_size`), with your
   advice for this project, and record the choice.
@@ -131,9 +133,10 @@ When the project already has copied assets or a Testing section:
 Write a **Testing** section into the project's agent instructions:
 `AGENTS.md` if present, else `CLAUDE.md`. When neither exists, ask before
 creating `AGENTS.md` (when the user cannot answer, create it and say so).
-When the file has template-owned blocks (`TEMPLATE-START`/`TEMPLATE-END`)
-and a project block (`DOMAIN-START`/`DOMAIN-END`), write inside the project
-block and change nothing in the template block.
+When the file has `DOMAIN-START`/`DOMAIN-END` markers, the text outside them
+belongs to a template and is overwritten on its next sync: write the Testing
+section inside a DOMAIN block (the last one, if there are several) and change
+nothing outside the DOMAIN blocks.
 
 The section names facts only, using this shape; drop a line whose piece was
 not adopted, and say "not adopted" where a reader would otherwise assume it:

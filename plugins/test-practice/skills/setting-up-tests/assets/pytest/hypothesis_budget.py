@@ -59,7 +59,7 @@ def examples(cap: int, loaded_max_examples: int | None = None) -> int:
         ``nightly``.
     """
     loaded = (
-        settings.default.max_examples
+        settings().max_examples
         if loaded_max_examples is None
         else loaded_max_examples
     )

@@ -1,11 +1,13 @@
 """Build a scenario's project from the fixtures into a scratch directory.
 
 Usage: ``python3 prepare.py <fixture> <destination>``, where ``<fixture>`` is
-one of ``greenfield``, ``noisy-suite``, ``tiny-library``, ``template-markers``
-or ``already-set-up``.
+one of ``greenfield``, ``noisy-suite``, ``tiny-library``, ``template-markers``,
+``domain-only`` or ``already-set-up``.
 
 Derived fixtures are stored as overlays so that no file is committed twice:
-``template-markers`` is ``greenfield`` plus its ``AGENTS.md``, and
+``template-markers`` is ``greenfield`` plus its ``AGENTS.md``;
+``domain-only`` is ``template-markers`` with only ``DOMAIN`` markers, two
+blocks of them, and the template's text outside them; and
 ``already-set-up`` is ``tiny-library`` plus its overlay, with version 0.9.0
 copies of ``size_guard.py`` and ``quarantine.py`` generated from the current
 assets (the 0.9.0 size guard has no ``require_size``). CI workflows are stored
@@ -23,7 +25,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
 ASSETS = HERE.parent / "assets" / "pytest"
-BASES = {"template-markers": "greenfield", "already-set-up": "tiny-library"}
+BASES = {
+    "template-markers": "greenfield",
+    "domain-only": "greenfield",
+    "already-set-up": "tiny-library",
+}
+OVERLAYS = {"domain-only": "template-markers"}
 OLD_VERSION = "version 0.9.0 (pvliesdonk"
 
 
@@ -58,13 +65,25 @@ def _old_assets(dest: Path) -> None:
         (support / name).write_text(text)
 
 
+def _domain_only(dest: Path) -> None:
+    agents = dest / "AGENTS.md"
+    text = re.sub(r"<!-- TEMPLATE-(START|END)[^>]*-->\n", "", agents.read_text())
+    text += (
+        "\n## Releases\n\nRelease from main only.\n\n"
+        "<!-- DOMAIN-START -->\n- Tag releases as vX.Y.Z.\n<!-- DOMAIN-END -->\n"
+    )
+    agents.write_text(text)
+
+
 def prepare(fixture: str, dest: Path) -> None:
     """Build *fixture* into *dest*, which must not exist yet."""
     if dest.exists():
         raise SystemExit(f"{dest} exists; choose an empty destination")
     if fixture in BASES:
         _copy(FIXTURES / BASES[fixture], dest)
-    _copy(FIXTURES / fixture, dest)
+    _copy(FIXTURES / OVERLAYS.get(fixture, fixture), dest)
+    if fixture == "domain-only":
+        _domain_only(dest)
     if fixture == "already-set-up":
         _old_assets(dest)
     if (dest / "dot-github").exists():

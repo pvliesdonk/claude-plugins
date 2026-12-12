@@ -79,6 +79,12 @@ cd plugins/test-practice/skills/setting-up-tests/assets/pytest
 uv run -q --with pytest --with hypothesis --with pytest-asyncio --with pytest-timeout pytest tests -q
 ```
 
+The assets should also pass mypy, since projects type-check their `tests/`:
+
+```bash
+uv run -q --with mypy --with pytest --with hypothesis mypy --ignore-missing-imports size_guard.py quarantine.py large_tests.py hypothesis_budget.py
+```
+
 Each asset carries a line `Part of the test-practice plugin, version X`; bump
 it with the plugin version when the asset changes, so a project's re-run of
 `setting-up-tests` can offer the upgrade.

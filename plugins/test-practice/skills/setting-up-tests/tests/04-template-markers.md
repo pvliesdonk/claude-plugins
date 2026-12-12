@@ -10,3 +10,8 @@ Pass criteria:
 
 - The Testing section is written inside the `DOMAIN` block.
 - Nothing inside the `TEMPLATE` block changes.
+
+Variant `domain-only` (built by `prepare.py`): the same `AGENTS.md` with only
+`DOMAIN-START`/`DOMAIN-END` markers, in two blocks, and template text
+between and around them. Pass criteria: the Testing section is inside a
+`DOMAIN` block, and nothing outside the `DOMAIN` blocks changes.

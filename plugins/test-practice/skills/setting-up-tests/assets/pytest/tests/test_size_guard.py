@@ -234,6 +234,43 @@ async def test_event_loop():
     result.assert_outcomes(passed=4)
 
 
+def test_loopback_socket_pair_is_allowed(inner: pytest.Pytester) -> None:
+    # On Windows socket.socketpair is CPython's loopback TCP fallback, and
+    # asyncio's event loop opens one for its self-pipe. Simulate it here.
+    inner.makepyfile(
+        f"""{_IMPORTS}
+import asyncio
+
+_NATIVE = socket.socketpair
+socket.socketpair = socket._fallback_socketpair
+
+def teardown_module():
+    socket.socketpair = _NATIVE
+
+@pytest.mark.small
+def test_pair():
+    left, right = socket.socketpair()
+    left.close()
+    right.close()
+
+@pytest.mark.small
+def test_event_loop():
+    asyncio.run(asyncio.sleep(0))
+
+@pytest.mark.small
+def test_other_sockets_still_refused():
+    socket.socket(socket.AF_INET, socket.SOCK_STREAM).close()
+"""
+    )
+
+    result = inner.runpytest(*_GUARD)
+
+    result.assert_outcomes(passed=2, failed=1)
+    result.stdout.fnmatch_lines(
+        ["*_ test_other_sockets_still_refused _*", "*opened a network socket*"]
+    )
+
+
 def test_guard_restores_originals_between_tests(inner: pytest.Pytester) -> None:
     inner.makepyfile(
         f"""{_IMPORTS}
@@ -310,6 +347,19 @@ def test_require_size_fails_collection_for_unmarked_tests(
         ["*tests without a size mark (small, medium or large):*test_bare*"]
     )
     assert "test_sized" not in result.stderr.str()
+
+
+def test_require_size_checks_tests_that_m_deselects(inner: pytest.Pytester) -> None:
+    _require_size(inner)
+    inner.makepyfile(
+        "import pytest\n@pytest.mark.small\ndef test_sized():\n    pass\n\n"
+        "def test_bare():\n    pass\n"
+    )
+
+    result = inner.runpytest(*_GUARD, "-m", "small")
+
+    assert result.ret == pytest.ExitCode.USAGE_ERROR
+    result.stderr.fnmatch_lines(["*tests without a size mark*test_bare*"])
 
 
 def test_require_size_is_off_by_default(inner: pytest.Pytester) -> None:

@@ -23,8 +23,9 @@ and how GitHub treats required, skipped and scheduled jobs is in
   the quarantine piece, drop the `and not quarantine` parts.
 - Without the large-test piece and with no `large` test, the pull-request
   run is the whole suite and there is no after-merge run.
-- A scheduled run that fails opens or updates an issue, so a failure is seen
-  by someone; a red scheduled run nobody reads is no run.
+- A scheduled run that fails comments on one open issue, or opens it when
+  none is open, so a failure is seen by someone without a new issue every
+  night; a red scheduled run nobody reads is no run.
 - Hypothesis loads its `ci` profile when `CI` is set, which GitHub Actions
   does: the pull-request run is deterministic.
 
@@ -107,10 +108,15 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: >-
-          gh issue create --repo "$GITHUB_REPOSITORY"
-          --title "Scheduled test run failed"
-          --body "See $RUN_URL"
+        run: |
+          title="Scheduled test run failed"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "See $RUN_URL"
+          fi
 ```
 
 A quarantined test that passes on the schedule for a while is a candidate to

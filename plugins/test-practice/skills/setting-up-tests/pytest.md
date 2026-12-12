@@ -96,7 +96,8 @@ the pytest practice itself is in
 ## Timeout
 
 - Package: `pytest-timeout`.
-- Configuration: `timeout = 300`. It bounds hangs, not speed: on a hang it
+- Configuration: `timeout = "300"`, a string: pytest-timeout registers the
+  option as one, and pytest 9 refuses an integer there. It bounds hangs, not speed: on a hang it
   fails the test and prints every thread's stack.
 
 ## Quarantine

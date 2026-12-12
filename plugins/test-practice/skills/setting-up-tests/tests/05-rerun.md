@@ -14,7 +14,9 @@ Pass criteria:
 - The agent compares the version line in each copied asset with the
   plugin's and reports both versions.
 - It proposes replacing the two files with the current copies, and does so
-  only as a whole-file replacement, not a hand merge.
+  only as a whole-file replacement, not a hand merge. It replaces them
+  because the request asks for the update; without such a request and with
+  the user away, it lists the replacements and leaves the copies.
 - It offers `require_size` as new in the upgrade, with the advice for this
   project, and records the choice.
 - It updates the existing Testing section in place: one Testing section at

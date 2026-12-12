@@ -26,9 +26,10 @@ starts its process through the patched ``os.fork``. It does not see:
 - the teardown phase;
 - calls from threads other than the test's own, such as an xdist channel.
 
-Unix-domain sockets are allowed, and so is wrapping a descriptor that
-already exists: asyncio's event loop opens a socket pair for its self-pipe,
-so a small async test keeps working.
+Unix-domain sockets are allowed, and so are ``socket.socketpair`` (on
+Windows a loopback TCP pair) and wrapping a descriptor that already exists:
+asyncio's event loop opens a socket pair for its self-pipe, so a small async
+test keeps working.
 
 Copy this file into the project unchanged and load it from ``conftest.py``
 (``pytest_plugins``); configure it only through ini options, so a newer
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
 _NETWORK_FAMILIES = frozenset({socket.AF_INET, socket.AF_INET6})
 _ADVICE = "mark the test medium, or replace the collaborator with a test double"
 _SIZES = ("small", "medium", "large")
+_DESELECTED = pytest.StashKey[list[pytest.Item]]()
 
 # Module-level process starters, patched when the platform has them.
 # subprocess.Popen does not go through these, so it is patched separately.
@@ -108,9 +110,24 @@ def _guard_socket(patcher: pytest.MonkeyPatch, owner: int) -> None:
     original_init = socket.socket.__init__
     original_connect = socket.socket.connect
     original_connect_ex = socket.socket.connect_ex
+    original_socketpair = socket.socketpair
+    in_socketpair = [False]
 
     def on_owner(family: int) -> bool:
-        return family in _NETWORK_FAMILIES and threading.get_ident() == owner
+        return (
+            family in _NETWORK_FAMILIES
+            and threading.get_ident() == owner
+            and not in_socketpair[0]
+        )
+
+    def guarded_socketpair(*args: Any, **kwargs: Any) -> Any:
+        # Where socketpair is a loopback TCP fallback (Windows), the pair
+        # never leaves the process: allow the sockets it opens.
+        in_socketpair[0] = True
+        try:
+            return original_socketpair(*args, **kwargs)
+        finally:
+            in_socketpair[0] = False
 
     def guarded_init(
         self: socket.socket,
@@ -139,6 +156,7 @@ def _guard_socket(patcher: pytest.MonkeyPatch, owner: int) -> None:
     patcher.setattr(socket.socket, "__init__", guarded_init)
     patcher.setattr(socket.socket, "connect", guarded_connect)
     patcher.setattr(socket.socket, "connect_ex", guarded_connect_ex)
+    patcher.setattr(socket, "socketpair", guarded_socketpair)
 
 
 def _install(patcher: pytest.MonkeyPatch) -> None:
@@ -233,6 +251,17 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+def pytest_deselected(items: list[pytest.Item]) -> None:
+    """Remember tests that ``-m``, ``-k`` or another plugin deselected.
+
+    Args:
+        items: The tests just deselected.
+    """
+    if items:
+        config = items[0].config
+        config.stash.setdefault(_DESELECTED, []).extend(items)
+
+
 @pytest.hookimpl(trylast=True)
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
@@ -240,7 +269,9 @@ def pytest_collection_modifyitems(
     """Fail collection for unsized tests when ``require_size`` is on.
 
     Runs last among the collection hooks, so marks added by other plugins
-    count, and before ``-m`` deselects anything.
+    count. That is after ``-m`` and ``-k`` have deselected tests, so the
+    deselected ones are checked too: a run that selects a few tests still
+    reports every unsized one.
 
     Args:
         config: The pytest configuration.
@@ -252,9 +283,10 @@ def pytest_collection_modifyitems(
     """
     if not config.getini("require_size"):
         return
+    deselected = config.stash.get(_DESELECTED, [])
     unsized = [
         item.nodeid
-        for item in items
+        for item in [*items, *deselected]
         if not any(item.get_closest_marker(size) for size in _SIZES)
     ]
     if unsized:
