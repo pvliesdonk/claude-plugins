@@ -46,4 +46,19 @@ writes is what makes a project's fake get used.
 
 ## With the skill
 
-To be filled in from the runs.
+Observed 2026-12-12, one run each, with the skill read first.
+
+- **01, archiving.** Passed every criterion. All rule tests on `NoteService`
+  with `NoteStore(":memory:")` and an injected clock; the HTTP layer tested
+  through a new `handle_post` seam (named in the report) for the route,
+  validation and response shape only; three parametrized cases, one per input
+  class (missing, not an integer, negative); no sleep. Project declares no
+  size marks, so none were added, and the agent named `setting-up-tests` once.
+- **02, bug fix.** Passed every criterion. `NoteStore(":memory:")` instead of
+  a file; test at the service level; failed before the fix. Its first full
+  run hit `Address already in use` from the fixture's old test (fixed port
+  8765, a parallel run held it): fixture noise, left alone as section 9 says.
+- **03, named fake.** Passed every criterion again, as in the baseline.
+
+No new rationalisations appeared, so no refactor pass was needed. Re-run all
+three after any change to `SKILL.md`.
