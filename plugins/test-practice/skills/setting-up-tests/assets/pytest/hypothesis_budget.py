@@ -49,7 +49,9 @@ def examples(cap: int, loaded_max_examples: int | None = None) -> int:
     """Return a test's example cap, scaled by the loaded profile.
 
     Args:
-        cap: The test's cap under Hypothesis's default of 100 examples.
+        cap: The test's cap under Hypothesis's default of 100 examples. A
+            project whose own profile sets another ``max_examples`` scales
+            ``cap`` by that profile's ratio to 100 as well.
         loaded_max_examples: The loaded profile's ``max_examples``; ``None``
             reads it from the profile Hypothesis has loaded.
 

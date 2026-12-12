@@ -111,6 +111,8 @@ def _guard_socket(patcher: pytest.MonkeyPatch, owner: int) -> None:
     original_connect = socket.socket.connect
     original_connect_ex = socket.socket.connect_ex
     original_socketpair = socket.socketpair
+    # A flag, not a counter: on_owner already limits the guard to the test's
+    # own thread, and socketpair does not call itself.
     in_socketpair = [False]
 
     def on_owner(family: int) -> bool:

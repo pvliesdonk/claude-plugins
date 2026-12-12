@@ -3,7 +3,8 @@
 Read this when `SKILL.md` step 3 tells the user what CI the adopted pieces
 expect. This page describes the selections and schedules; the project writes
 its own workflows. The examples are GitHub Actions, illustrative only: adapt
-the runner, Python setup, caching and versions to the project. The practice
+the runner, Python setup, caching and versions to the project, and pin each
+action to its current major version. The practice
 behind the stages is in
 [ci-pipeline-design.md](../writing-tests/references/ci-pipeline-design.md),
 and how GitHub treats required, skipped and scheduled jobs is in
