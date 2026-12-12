@@ -1,0 +1,15 @@
+[project]
+name = "notes-service"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py", "*_contract.py"]
+addopts = ["--strict-markers"]
+markers = [
+    "small: one process and one thread; no sleep, subprocess, network socket or disk",
+    "medium: one machine",
+    "large: beyond one machine",
+]
