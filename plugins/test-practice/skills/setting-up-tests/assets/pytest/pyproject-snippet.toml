@@ -39,7 +39,7 @@ fail_under = 80
 # pytest 8.1 to 8.x: use this table instead of [tool.pytest] above.
 # [tool.pytest.ini_options]
 # testpaths = ["tests"]
-# addopts = ["--strict-markers", "-ra", "-m", "not quarantine"]
+# addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not quarantine"]
 # xfail_strict = true
 # filterwarnings = ["error"]
 # timeout = 300
