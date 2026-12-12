@@ -76,7 +76,7 @@ run them; run them by hand after changing an asset:
 
 ```bash
 cd plugins/test-practice/skills/setting-up-tests/assets/pytest
-uv run -q --with pytest --with hypothesis --with pytest-asyncio pytest tests -q
+uv run -q --with pytest --with hypothesis --with pytest-asyncio --with pytest-timeout pytest tests -q
 ```
 
 Each asset carries a line `Part of the test-practice plugin, version X`; bump

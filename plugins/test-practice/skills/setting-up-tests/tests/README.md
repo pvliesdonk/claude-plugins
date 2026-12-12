@@ -45,4 +45,36 @@ policy or random order, which every baseline already got right.
 
 ## With the skill
 
-To be filled in from the runs.
+Run on 2026-12-12, one fresh subagent per scenario, told to read `SKILL.md`
+first.
+
+First round. Three of the five runs hit the same plugin bug: the snippet's
+`timeout = 300` stops pytest 9 with "config option 'timeout' expects a
+string". Each run quoted it in the project and reported it. The snippet now
+writes `timeout = "300"`, and `test_snippets.py` uses the snippet whole with
+pytest-timeout installed, so the asset tests catch it.
+
+- **01, greenfield.** Passes. Piece list with reasons before the first file,
+  `require_size` advised and adopted, `tests/fakes/` created empty, three
+  guards proven (sleep, unsized test, warning) and removed, 11 small tests
+  (`is_live` through `httpx.MockTransport`), Testing section written, CI
+  described as "expected, not yet wired" and left unchanged.
+- **02, noisy suite.** Passes. Audit counted the 100 warnings and found the
+  order dependence, but only with seed 3: seeds 1 and 2 passed. Fixed the
+  dependence with a per-test registry, asserted the deprecation with
+  `pytest.warns`, switched both settings on only then; 252 green across five
+  seeds. `require_size` off, only the touched tests sized, Testing section
+  records the private-attribute patch as a known exception. The audit now
+  asks for five seeds.
+- **03, tiny library.** Fails one criterion. Left out quarantine, large
+  tests, property-test profiles and CI selection, each with its reason; the
+  change set was small. But it treated the 14 tests as an existing suite,
+  sized none of them and left `require_size` off, so the guard checked
+  nothing. `SKILL.md` now counts a suite small enough to size in one sitting
+  as greenfield for sizes.
+- **04, template markers.** Passes. The Testing section landed inside
+  `DOMAIN-START`/`DOMAIN-END`; the `TEMPLATE` block is unchanged.
+- **05, re-run.** Passes. Reported 0.9.0 against 1.0.0 for both copies,
+  replaced each whole (checked with `cmp`), offered `require_size` as new
+  (all tests already sized, so on), proved each guard, and rewrote the one
+  Testing section in place.

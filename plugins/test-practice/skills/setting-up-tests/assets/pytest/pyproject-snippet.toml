@@ -14,7 +14,8 @@ addopts = ["-ra", "-m", "not quarantine"]
 # first: ["error", "ignore:<message>:<Category>"], each ignore with a comment.
 filterwarnings = ["error"]
 # pytest-timeout: bounds hangs, not speed; prints every thread's stack.
-timeout = 300
+# A string: pytest-timeout registers it as one, and pytest 9 checks the type.
+timeout = "300"
 markers = [
     "small: one process and one thread; no sleep, subprocess, network socket or disk except an in-memory stand-in",
     "medium: one machine; may start subprocesses and threads, use localhost servers and real files",
@@ -42,7 +43,7 @@ fail_under = 80
 # addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not quarantine"]
 # xfail_strict = true
 # filterwarnings = ["error"]
-# timeout = 300
+# timeout = "300"
 # markers = [ ...as above... ]
 # require_size = true
 # large_fixtures = []

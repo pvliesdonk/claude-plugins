@@ -79,8 +79,8 @@ the pytest practice itself is in
 
 - Package: `pytest-randomly`. It shuffles on install and prints the seed;
   `-p no:randomly` turns it off for one run.
-- Existing suite: install it only after the suite passes twice with
-  different seeds (`--randomly-seed=1`, `--randomly-seed=2`). Fix each order
+- Existing suite: install it only after the suite passes with five
+  different seeds (`--randomly-seed=1` to `--randomly-seed=5`). Fix each order
   dependence first by having each test build its own state; a dependence you
   cannot fix now is a known exception with a tracking issue, and random order
   waits.

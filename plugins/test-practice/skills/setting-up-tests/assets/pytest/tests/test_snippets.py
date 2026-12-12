@@ -12,10 +12,6 @@ PLUGINS = ("size_guard", "quarantine", "large_tests", "hypothesis_budget")
 VERSION_LINE = (
     "Part of the test-practice plugin, version 1.0.0 (pvliesdonk/claude-plugins)."
 )
-# The test environment has no pytest-timeout or pytest-randomly; with strict
-# configuration an unknown ini key is an error, so the project copy drops the
-# timeout line. Every other line is used as written.
-_UNINSTALLED = ("timeout",)
 
 
 def _project(pytester: pytest.Pytester) -> pytest.Pytester:
@@ -25,13 +21,9 @@ def _project(pytester: pytest.Pytester) -> pytest.Pytester:
     (support / "__init__.py").write_text("")
     for name in PLUGINS:
         shutil.copy(ASSETS / f"{name}.py", support / f"{name}.py")
-    snippet = (ASSETS / "pyproject-snippet.toml").read_text()
-    kept = [
-        line
-        for line in snippet.splitlines()
-        if not line.split("=")[0].strip() in _UNINSTALLED
-    ]
-    (pytester.path / "pyproject.toml").write_text("\n".join(kept) + "\n")
+    # Used as written: pytest-timeout is installed in the asset test run, so
+    # strict configuration checks the timeout line's type too.
+    shutil.copy(ASSETS / "pyproject-snippet.toml", pytester.path / "pyproject.toml")
     shutil.copy(ASSETS / "conftest-snippet.py", pytester.path / "conftest.py")
     return pytester
 

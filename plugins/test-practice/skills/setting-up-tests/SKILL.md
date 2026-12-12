@@ -27,8 +27,9 @@ Before changing anything, find and report:
 - the number of tests and the runtime of a full run (run it once);
 - marks or tags in use, and whether any test is sized;
 - the warnings a full run emits, counted by message;
-- whether the suite passes in random order (for pytest: two runs with
-  pytest-randomly installed, `--randomly-seed=1` and `--randomly-seed=2`);
+- whether the suite passes in random order (for pytest: five runs with
+  pytest-randomly, `--randomly-seed=1` to `--randomly-seed=5`; two seeds can
+  miss a dependence between two tests);
 - test doubles: where fakes live, and whether any is defined in a single
   test file;
 - resources beyond one machine: database servers, containers, browsers,
@@ -67,9 +68,14 @@ adopted with its reason, one line per piece left out with its reason, and
 the user cannot answer, put the list at the top of your report and adopt
 what the table says.
 
+An existing suite small enough to size in one sitting (a few dozen test
+functions) counts as greenfield for sizes: mark every test and advise
+`require_size` on. Otherwise the guard checks nothing until someone adds a
+mark.
+
 Leave a piece out when its condition does not hold. A 15-test library with no
-CI, no property tests and nothing large gets size marks, the guard, strict
-configuration and a Testing section: no quarantine, no large-test plugin, no
+CI, no property tests and nothing large gets its tests marked, the guard,
+strict configuration and a Testing section: no quarantine, no large-test plugin, no
 property-test profiles, no CI selection.
 
 ## 3. Adopt
@@ -83,7 +89,8 @@ property-test profiles, no CI selection.
 - CI: tell the user which selections and schedules the adopted pieces
   expect, and point at [ci.md](ci.md). Leave the workflow files to the
   project. Write or change a workflow only when the user asks for it.
-- Existing tests: do not mass-mark sizes or rewrite tests. New and changed
+- Existing tests: do not rewrite them, and do not mass-mark sizes in a suite
+  too large to size in one sitting. New and changed
   tests follow the rules; the rest stay as they are.
 - First tests in a new project: load the `writing-tests` skill and write them
   by its rules, each marked with its size.
