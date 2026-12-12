@@ -87,6 +87,12 @@ Chart, refine and revisit multi-epic technical roadmaps at a declared resolution
 
 - **Source:** [`plugins/roadmapping`](plugins/roadmapping) — in this repository
 
+### test-practice
+
+Set up a project's tests so they stay small, sized and honest, and write each test at the right level, size and double, with the sourced practice behind every rule. Mostly Python and pytest; the rules hold for any language.
+
+- **Source:** [`plugins/test-practice`](plugins/test-practice) — in this repository
+
 ### scholar-mcp
 
 Scholarly papers, patents, books, standards and PDF conversion
