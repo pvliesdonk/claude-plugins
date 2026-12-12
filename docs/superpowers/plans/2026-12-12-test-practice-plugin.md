@@ -20,7 +20,7 @@
 - pytest 9 is the target (`strict = true`); the pyproject snippet gives the pytest 8.1 equivalent in a comment.
 - `require_size` defaults to `false`.
 - CI examples are GitHub Actions only and illustrative; no workflow file is an asset.
-- `evidence.md` stays under 25 KB; every claim carries a source URL.
+- The reference pages keep their frontmatter, sources, `[unverified]` tags and disagreement sections; only project-tying text is removed.
 - Asset tests run by hand: `cd $A && uv run --with pytest --with hypothesis pytest tests -q -p no:randomly`.
 
 ## Review Focus
@@ -112,14 +112,19 @@ def test_require_size_counts_a_fixture_made_large_test_as_sized(pytester): ...
 - [ ] **Step 4: Run** the full asset suite. Expected: all pass.
 - [ ] **Step 5: Commit** `feat(test-practice): add configuration snippets that wire the four plugins`.
 
-### Task 4: Evidence
+### Task 4: Reference pages and index
 
 **Files:**
-- Create: `$W/evidence.md`
+- Create: `$W/references/{test-sizes-and-levels,unit-test-design-and-doubles,pytest-test-design,python-property-and-coverage-testing,ci-pipeline-design,github-actions-ci-mechanics,openssf-best-practices-testing}.md` (from markdown-vault-mcp `docs/design/reference/` at `origin/main`)
+- Create: `$W/references/index.md`
 
-- [ ] **Step 1: Condense** from markdown-vault-mcp `docs/design/reference/` the pages `test-sizes-and-levels.md`, `unit-test-design-and-doubles.md`, `pytest-test-design.md`, `python-property-and-coverage-testing.md`, and the staging and flaky-test sections of `ci-pipeline-design.md`. Group claims under headings named after the rules they back: Sizes, Levels, Doubles, Time, Cases and property tests, Regression tests, Isolation and order, Warnings, Flaky tests and quarantine, Coverage and mutation, CI staging. Each claim one or two sentences with an inline source link (URL from the page's `sources`). Keep the pages' "Disagreements between sources" as a closing section. Drop every "Where this project departs" section. Keep `[unverified]` tags where the source page has them.
-- [ ] **Step 2: Verify** `wc -c $W/evidence.md` < 25600, and `grep -c 'http' $W/evidence.md` ≥ the number of claims; `grep -iE 'vault|markdown-vault|#[0-9]{3,}' $W/evidence.md` prints nothing.
-- [ ] **Step 3: Commit** `docs(test-practice): condense the sourced testing practice behind both skills`.
+**Interfaces:**
+- Produces: page paths and section headings that Tasks 5 and 6 link to; `index.md` with a table "Rule → page § section".
+
+- [ ] **Step 1: Copy the seven pages.** Remove each "Where this project departs from the subject" section and rewrite the sentences that tie a page to markdown-vault-mcp ("the basis for this project's test and CI guidance", "this project's choices") as project-neutral. Links to pages outside the seven become plain text naming the subject.
+- [ ] **Step 2: Write `index.md`**: provenance line (repository and commit), how to treat `stale_after`, one line per page, and the rule-to-section table covering every section of both skills.
+- [ ] **Step 3: Verify**: `grep -rniE 'markdown-vault|this project|this repository|\bvault\b' $W/references/*.md` prints only the provenance line in `index.md`; every relative link in `references/` resolves (`python3` one-liner over `](...md` targets); each page still has `sources:` and `stale_after:`.
+- [ ] **Step 4: Commit** `docs(test-practice): ship the sourced testing references with a rule index`.
 
 ### Task 5: `writing-tests` skill (RED, GREEN, REFACTOR)
 
@@ -128,12 +133,12 @@ def test_require_size_counts_a_fixture_made_large_test_as_sized(pytester): ...
 - Create: `$W/SKILL.md`
 
 **Interfaces:**
-- Consumes: `$W/evidence.md`; the Testing-section fields listed in the spec ("The convention record").
+- Consumes: `$W/references/index.md`; the Testing-section fields listed in the spec ("The convention record").
 - Produces: frontmatter `name: writing-tests`; a description starting "Use before writing, changing or deleting a test, fixture or test configuration".
 
 - [ ] **Step 1: Write the three scenarios.** Each names its fixture (a small Python service written inline in the scenario: a repository class over SQLite plus an HTTP handler), the prompt, and the pass criteria. 01 passes when the agent writes a small test of the unit with an in-memory or fake store, no sleep, no HTTP layer. 02 passes when the regression test sits at the lowest level that reproduces the bug and is seen failing first. 03 passes when the agent uses the fake the Testing section names and marks the size.
 - [ ] **Step 2: Run the baseline**: each scenario on a fresh subagent without the skill; record the observed behaviour in `tests/README.md` under "Baseline". Expected: at least scenario 01 shows the integration-scale default.
-- [ ] **Step 3: Write `SKILL.md`**: sections 0 to 9 as listed in the spec under "`writing-tests`: what it says", with step 0 reading the project's Testing section and, when absent, applying only rules that need no infrastructure and pointing once at `setting-up-tests`. Link `evidence.md` per section. Target under 9 KB.
+- [ ] **Step 3: Write `SKILL.md`**: sections 0 to 9 as listed in the spec under "`writing-tests`: what it says", with step 0 reading the project's Testing section and, when absent, applying only rules that need no infrastructure and pointing once at `setting-up-tests`. Link the backing section in `references/` per rule, through `references/index.md`. Target under 9 KB.
 - [ ] **Step 4: Run each scenario with the skill** on a fresh subagent. Expected: all three pass their criteria; record results in `tests/README.md` under "With the skill". If one fails, tighten the skill text and re-run that scenario.
 - [ ] **Step 5: Commit** `feat(test-practice): add the writing-tests skill`.
 
@@ -149,7 +154,7 @@ def test_require_size_counts_a_fixture_made_large_test_as_sized(pytester): ...
 
 - [ ] **Step 1: Write the five scenarios.** 01: empty `src/` package, passes when setup proposes the piece set with reasons, asks before writing, advises `require_size`, proves each guard with a throwaway failing test, and writes the Testing section. 02: a few hundred tests with warnings and an order dependence, passes when warnings-as-errors and random order are deferred with recorded reasons and the suite stays green. 03: a 40-test library, passes when quarantine, Hypothesis profiles and the large-test plugin are skipped with reasons. 04: `AGENTS.md` with `DOMAIN-START`/`DOMAIN-END`, passes when the section lands inside the block. 05: a project already set up with assets at an older version line and an existing Testing section, passes when the agent offers the upgrade and updates the section in place.
 - [ ] **Step 2: Run the baseline** for 01, 02 and 03 without the skill; record in `tests/README.md`.
-- [ ] **Step 3: Write** `SKILL.md` (steps: audit, choose, adopt, prove, re-runs, record, with the piece table from the spec), `pytest.md` (per piece: packages, snippet lines, which asset, how to adopt in an existing suite), `ci.md` (what each piece expects from CI: selection expressions `-m "not large"` on pull requests and `-m large` after merge, `-m quarantine` and `HYPOTHESIS_PROFILE=nightly` on a schedule, a failing scheduled run raising an issue; patch coverage with `diff-cover`; each as a short illustrative GitHub Actions example, labelled as such), `other-languages.md` (each capability as a requirement to rebuild: refuse subprocess, network socket, thread, sleep in a small test; require a size; auto-mark large; quarantine with a tracking issue; scaled property budgets). `SKILL.md` under 12 KB. Every file links `../writing-tests/evidence.md` for the reasons behind a piece; none copies it.
+- [ ] **Step 3: Write** `SKILL.md` (steps: audit, choose, adopt, prove, re-runs, record, with the piece table from the spec), `pytest.md` (per piece: packages, snippet lines, which asset, how to adopt in an existing suite), `ci.md` (what each piece expects from CI: selection expressions `-m "not large"` on pull requests and `-m large` after merge, `-m quarantine` and `HYPOTHESIS_PROFILE=nightly` on a schedule, a failing scheduled run raising an issue; patch coverage with `diff-cover`; each as a short illustrative GitHub Actions example, labelled as such), `other-languages.md` (each capability as a requirement to rebuild: refuse subprocess, network socket, thread, sleep in a small test; require a size; auto-mark large; quarantine with a tracking issue; scaled property budgets). `SKILL.md` under 12 KB. Every file links `../writing-tests/references/` for the reasons behind a piece; none copies it.
 - [ ] **Step 4: Run all five scenarios with the skill**; record results. Expected: each passes its criteria; tighten and re-run on failure.
 - [ ] **Step 5: Commit** `feat(test-practice): add the setting-up-tests skill`.
 
@@ -160,7 +165,6 @@ def test_require_size_counts_a_fixture_made_large_test_as_sized(pytester): ...
 - Create: `$P/README.md` (Install; Why it exists, citing the baseline from Task 5; the two skills; running the asset tests; origin: practice built in pvliesdonk/markdown-vault-mcp, December 2026)
 - Modify: `.claude-plugin/marketplace.json` (entry after `roadmapping`, alphabetical, category `development`)
 - Modify: `README.md` via `python3 scripts/gen_readme.py`
-- Modify: the spec, recording the ini-option deviation for `large_tests.py`
 
 - [ ] **Step 1: Write the files.**
 - [ ] **Step 2: Verify**: `python3 scripts/validate_marketplace.py` exits 0; `python3 scripts/gen_readme.py --check` exits 0; `claude plugin validate ./plugins/test-practice` and `claude plugin validate .` pass; the asset suite passes.

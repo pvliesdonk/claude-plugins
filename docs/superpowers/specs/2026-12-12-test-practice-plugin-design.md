@@ -113,11 +113,11 @@ plugins/test-practice/
       tests/                    # pressure scenarios
     writing-tests/
       SKILL.md
-      evidence.md               # condensed, sourced practice behind both skills
+      references/               # seven sourced reference pages + index.md
       tests/                    # pressure scenarios
 ```
 
-`evidence.md` sits with `writing-tests` and `setting-up-tests` links to it
+`references/` sits with `writing-tests` and `setting-up-tests` links to it
 across, so it exists once.
 
 ### The convention record (the contract between the two skills)
@@ -246,8 +246,8 @@ The four pytest plugins are copied from markdown-vault-mcp at the current
   (owner, 2026-12-12: "advise to fail, but up to the project").
 - `quarantine.py`: unchanged apart from the docstring.
 - `large_tests.py`: the hardcoded `postgres_server` and `browser` become two
-  constants at the top, `LARGE_FIXTURES` and `LARGE_MARKERS`, empty by
-  default, for the project to fill.
+  ini options, `large_fixtures` and `large_markers`, empty by default, so a
+  project never edits the copied file and an upgrade is a plain replacement.
 - `hypothesis_budget.py`: unchanged apart from the docstring.
 
 Each carries a header line with the plugin name and version, so a project
@@ -261,15 +261,28 @@ and the hook wrappers need pytest 8.1 or later.
 `pytester` and is run by hand (`pytest assets/pytest/tests`), documented in
 the plugin README, following persona-review's precedent.
 
-### Evidence
+### Evidence: the reference pages
 
-`evidence.md` condenses four of the reference pages (sizes and levels; unit
-design and doubles; pytest design; property, coverage and mutation) and the
-staging and flaky-test parts of `ci-pipeline-design.md` into claims with
-source links, grouped by the rule they support. Target: under 25 KB. The
-pages' "Where this project departs" sections are dropped; markdown-vault-mcp's
-departures become, where they are general, the defaults the setup skill
-explains (for example "a real store opened in memory counts as in-process").
+(Owner, 2026-12-12: "ship the references".) The seven pages markdown-vault-mcp
+wrote from primary sources ship in `writing-tests/references/`, close to
+verbatim: `test-sizes-and-levels.md`, `unit-test-design-and-doubles.md`,
+`pytest-test-design.md`, `python-property-and-coverage-testing.md`,
+`ci-pipeline-design.md`, `github-actions-ci-mechanics.md` and
+`openssf-best-practices-testing.md`. Each drops its "Where this project
+departs" section and the sentences that tie it to that project, and keeps
+its frontmatter (sources, verification, `stale_after`), its "Disagreements
+between sources" and its `[unverified]` tags. Links between pages stay
+relative; links to pages not shipped become plain text.
+
+`references/index.md` maps each rule in both skills to the page and section
+behind it, and records the markdown-vault-mcp commit the pages were taken
+from. A page past its `stale_after` date is still used, and an agent that
+relies on it says so. Refreshing pages is not part of this work; keeping the
+plugin copy and markdown-vault-mcp's in step is part of the follow-up there.
+
+markdown-vault-mcp's departures that are general become the defaults the
+setup skill explains (for example "a real store opened in memory counts as
+in-process").
 
 ### Pressure scenarios
 
@@ -318,5 +331,4 @@ skill, in the catalog's format:
 ## Left to the builder
 
 - Exact wording of both SKILL.md bodies, within the rules above.
-- Which claims make it into `evidence.md`, within the size target.
 - The fixtures for the pressure scenarios.
