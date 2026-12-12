@@ -1,6 +1,6 @@
 # Design: the `test-practice` plugin
 
-Date: 2026-12-12. Status: draft for approval.
+Date: 2026-12-12. Status: draft for approval; owner's answers on CI and unmarked tests folded in.
 
 ## Intent
 
@@ -34,7 +34,11 @@ not travel.
 ## Non-goals
 
 - Full CI design (caching, version matrices, required checks, merge queues).
-  Only "which size runs where" is in scope.
+- Writing CI configuration. The setup skill describes what CI should run
+  (which sizes on pull requests, which after merge, which on a schedule) and
+  gives illustrative GitHub Actions examples; the project writes its own
+  workflows to fit its needs (owner, 2026-12-12: "It gives a project the
+  freedom to adapt to what it needs. Examples are fine").
 - Ready-made code for languages other than Python.
 - Changing markdown-vault-mcp in this work (see Follow-ups).
 - Migrating an existing suite. The setup skill makes new and changed tests
@@ -95,6 +99,8 @@ plugins/test-practice/
     setting-up-tests/
       SKILL.md
       pytest.md                 # the Python implementation of each setup piece
+      ci.md                     # what CI should run per size and schedule, with
+                                # illustrative GitHub Actions examples
       other-languages.md        # each capability, described for rebuilding
       assets/pytest/
         size_guard.py
@@ -122,11 +128,13 @@ creates `AGENTS.md` and asks before creating it). The section is short and
 names facts only:
 
 - the command for the fast run and for the full run;
-- the size markers and what enforces them (or "not enforced");
+- the size markers, what enforces them (or "not enforced"), and whether
+  every test must carry one;
 - where shared fakes live, and which contract suites they pass;
 - which sizes run on pull requests and which after merge;
 - the warnings policy, random order, timeout, and quarantine mechanism if
   adopted;
+- what CI runs per size and schedule, as the project wired it;
 - the property-test budget helper, if adopted;
 - known exceptions (for example "ResourceWarning ignored until #N").
 
@@ -155,7 +163,10 @@ Steps:
    it, when to skip it, and how to adopt it without breaking an existing
    suite. The agent presents the chosen set with a one-line reason each and
    asks the user to confirm before writing files.
-3. **Adopt.** Copy the chosen assets, edit config, add CI selection.
+3. **Adopt.** Copy the chosen assets and edit the test configuration. For
+   CI, tell the user which selections and schedules the adopted pieces
+   expect, point at the examples in `ci.md`, and leave the workflow files to
+   the project unless the user asks the agent to write them.
 4. **Prove each guard.** For every enforcement piece, write a throwaway test
    that should trip it (a small test that sleeps; a bare quarantine mark),
    run it, see it fail, and delete it. The permanent tests of the guards stay
@@ -171,7 +182,8 @@ The pieces, each with its adoption rule for an existing suite:
 
 | Piece | Greenfield | Existing suite |
 |---|---|---|
-| Size markers `small`/`medium`/`large`, strict markers | always | always; unmarked tests stay unchecked |
+| Size markers `small`/`medium`/`large`, strict markers | always | always |
+| Require a size on every test (`require_size`) | advise on; the project decides | off; unmarked tests stay unchecked |
 | Small-test guard (no subprocess, network socket, thread, sleep) | always | always; applies only to tests marked `small` |
 | Large-test auto-marking by fixture or marker | when any large resource exists | same |
 | Shared fakes directory, each fake run through the real implementation's contract suite | always (empty to start) | move duplicated fakes there as they are touched |
@@ -181,7 +193,7 @@ The pieces, each with its adoption rule for an existing suite:
 | Quarantine marker requiring a tracking issue, excluded by default, run on a schedule | when CI has a scheduled run | same |
 | Hypothesis profiles and `examples(n)` budget | when the project uses Hypothesis | same |
 | Coverage gate as a floor (total and patch) | always | set total at current value, never lower |
-| CI selection: small+medium on pull requests, large after merge | when CI exists | same |
+| CI selection: small+medium on pull requests, large after merge (described, see `ci.md`) | when CI exists | same |
 | Parallel workers (xdist) | when the suite exceeds about a minute | same, after the random-order step |
 
 Mutation testing is mentioned as an optional trial, not adopted by default,
@@ -226,7 +238,12 @@ The four pytest plugins are copied from markdown-vault-mcp at the current
 `main` with project references removed:
 
 - `size_guard.py`: advice string and docstring pointers made generic. Keeps
-  the documented blind spots list.
+  the documented blind spots list. Gains one ini option, `require_size`
+  (default `false`): when `true`, collection fails for any test that carries
+  none of `small`, `medium` or `large` (after the large-test plugin has added
+  its marks). The setup skill advises turning it on for a new project and
+  leaves the choice to the project, recorded in the Testing section
+  (owner, 2026-12-12: "advise to fail, but up to the project").
 - `quarantine.py`: unchanged apart from the docstring.
 - `large_tests.py`: the hardcoded `postgres_server` and `browser` become two
   constants at the top, `LARGE_FIXTURES` and `LARGE_MARKERS`, empty by
@@ -288,8 +305,8 @@ skill, in the catalog's format:
 - The convention record lives in `AGENTS.md`/`CLAUDE.md` as a Testing
   section, not in a separate file.
 - Setup asks before writing files and before creating an instructions file.
-- CI in scope only as size selection, plus scheduled runs for quarantine and
-  property tests.
+- `ci.md` examples target GitHub Actions only; other CI systems get the
+  description without examples.
 - Asset tests run by hand, not in catalog CI.
 - Guard proofs are throwaway tests during setup; guard tests live in the plugin.
 - The catalog copy of the pytest plugins becomes canonical; re-running setup
