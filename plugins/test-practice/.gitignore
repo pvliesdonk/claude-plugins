@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+uv.lock
+.pytest_cache/
+.hypothesis/
+.venv/

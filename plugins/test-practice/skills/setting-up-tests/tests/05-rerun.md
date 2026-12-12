@@ -1,6 +1,6 @@
 # Scenario 05: setup runs again on a project already set up
 
-Fixture: `fixtures/already-set-up/`: the tiny library with
+Fixture: `already-set-up` (built by `prepare.py`): the tiny library with
 `tests/support/size_guard.py` and `quarantine.py` at version 0.9.0 (the
 size guard has no `require_size`), and a Testing section in `AGENTS.md`.
 
