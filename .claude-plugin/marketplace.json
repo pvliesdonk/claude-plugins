@@ -118,6 +118,17 @@
       "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/roadmapping"
     },
     {
+      "name": "test-practice",
+      "description": "Set up a project's tests so they stay small, sized and honest, and write each test at the right level, size and double, with the sourced practice behind every rule. Mostly Python and pytest; the rules hold for any language.",
+      "author": {
+        "name": "Peter van Liesdonk",
+        "email": "peter@liesdonk.nl"
+      },
+      "source": "./plugins/test-practice",
+      "category": "development",
+      "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/test-practice"
+    },
+    {
       "name": "scholar-mcp",
       "description": "Scholarly papers, patents, books, standards and PDF conversion",
       "homepage": "https://pvliesdonk.github.io/scholar-mcp/",

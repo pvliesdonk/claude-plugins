@@ -1,0 +1,52 @@
+# test-practice plugin 1.0.0: pytest configuration for pyproject.toml.
+# Merge these tables into the project's pyproject.toml; see ../../pytest.md for
+# what each line is for and when to leave it out. Needs pytest 9 for the
+# native [tool.pytest] table and `strict`; the pytest 8.1 form is at the end.
+
+[tool.pytest]
+testpaths = ["tests"]
+# strict: strict_config, strict_markers, strict_parametrization_ids, strict_xfail.
+strict = true
+# "-m not quarantine" leaves quarantined tests out of every run that names no
+# -m of its own; a -m on the command line replaces it.
+addopts = ["-ra", "-m", "not quarantine"]
+# Every warning fails the run. In an existing suite, fix or name each warning
+# first: ["error", "ignore:<message>:<Category>"], each ignore with a comment.
+filterwarnings = ["error"]
+# pytest-timeout: bounds hangs, not speed; prints every thread's stack.
+# A string: pytest-timeout registers it as one, and pytest 9 checks the type.
+timeout = "300"
+markers = [
+    "small: one process and one thread; no sleep, subprocess, network socket or disk except an in-memory stand-in",
+    "medium: one machine; may start subprocesses and threads, use localhost servers and real files",
+    "large: anything beyond one machine, such as a database in a container or a browser",
+    "quarantine(issue): a flaky test, left out of default runs and run on a schedule; issue is its tracking issue number",
+]
+# size_guard.py: fail collection for a test without a size mark. Advised for a
+# new project; an existing suite turns it on once every test is sized.
+require_size = true
+# large_tests.py: fixtures and marks that make a test large, for example
+# ["postgres_server"] and ["browser"].
+large_fixtures = []
+large_markers = []
+
+[tool.coverage.run]
+branch = true
+# Measure the package, not the tests: its directory or import name.
+source = ["src"]
+
+[tool.coverage.report]
+# A floor, not a target: set it to the current total, never lower.
+fail_under = 80
+
+# pytest 8.1 to 8.x: use this table instead of [tool.pytest] above.
+# [tool.pytest.ini_options]
+# testpaths = ["tests"]
+# addopts = ["--strict-markers", "--strict-config", "-ra", "-m", "not quarantine"]
+# xfail_strict = true
+# filterwarnings = ["error"]
+# timeout = "300"
+# markers = [ ...as above... ]
+# require_size = true
+# large_fixtures = []
+# large_markers = []

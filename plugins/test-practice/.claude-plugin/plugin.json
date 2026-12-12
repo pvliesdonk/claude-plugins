@@ -1,0 +1,21 @@
+{
+  "name": "test-practice",
+  "version": "1.0.0",
+  "description": "Set up a project's tests so they stay small, sized and honest (size marks, a guard that fails a small test doing I/O, quarantine, property-test budgets, CI selection by size), and write each test at the right level, size and double, with the sourced practice behind every rule.",
+  "author": {
+    "name": "Peter van Liesdonk",
+    "email": "peter@liesdonk.nl"
+  },
+  "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/test-practice",
+  "repository": "https://github.com/pvliesdonk/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "pytest",
+    "test-doubles",
+    "test-sizes",
+    "hypothesis",
+    "coverage",
+    "flaky-tests"
+  ]
+}

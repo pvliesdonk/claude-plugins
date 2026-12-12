@@ -1,0 +1,15 @@
+[project]
+name = "romanum"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["--strict-markers", "-m", "not quarantine"]
+markers = [
+    "small: one process and one thread",
+    "medium: one machine",
+    "large: beyond one machine",
+    "quarantine(issue): flaky, tracked",
+]
