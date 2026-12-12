@@ -78,6 +78,9 @@ pytest-timeout installed, so the asset tests catch it.
   out with reasons; five seeds in the audit.
 - **04, template markers.** Passes. The Testing section landed inside
   `DOMAIN-START`/`DOMAIN-END`; the `TEMPLATE` block is unchanged.
+- **04, `domain-only` variant** (after the review). Passes. Two DOMAIN
+  blocks and template text outside them: the Testing section went inside the
+  last DOMAIN block, nothing outside them changed.
 - **05, re-run.** Passes. Reported 0.9.0 against 1.0.0 for both copies,
   replaced each whole (checked with `cmp`), offered `require_size` as new
   (all tests already sized, so on), proved each guard, and rewrote the one

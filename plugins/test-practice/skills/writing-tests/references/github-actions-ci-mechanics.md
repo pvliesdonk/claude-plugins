@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: GitHub Actions CI mechanics
-description: How GitHub Actions and required status checks behave for a CI pipeline, as documented on 2026-12-09 — events and the tree each tests, skipped jobs and required checks, matrices, concurrency, runners and limits, caching, timeouts, reusable workflows, artifacts, schedules and merge queues.
+description: How GitHub Actions and required status checks behave for a CI pipeline, as documented on 2026-12-09: events and the tree each tests, skipped jobs and required checks, matrices, concurrency, runners and limits, caching, timeouts, reusable workflows, artifacts, schedules and merge queues.
 subject_version: "GitHub Docs as of 2026-12-09"
 valid_for: "GitHub Actions as documented 2026-12"
 generated:

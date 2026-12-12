@@ -28,8 +28,9 @@ Before changing anything, find and report:
 - marks or tags in use, and whether any test is sized;
 - the warnings a full run emits, counted by message;
 - whether the suite passes in random order (for pytest: five runs with
-  pytest-randomly, `--randomly-seed=1` to `--randomly-seed=5`; two seeds can
-  miss a dependence between two tests);
+  pytest-randomly added for the run only, `uv run --with pytest-randomly
+  pytest --randomly-seed=N` for N from 1 to 5; two seeds can miss a
+  dependence between two tests);
 - test doubles: where fakes live, and whether any is defined in a single
   test file;
 - resources beyond one machine: database servers, containers, browsers,
@@ -75,7 +76,8 @@ mark.
 
 Leave a piece out when its condition does not hold. A 15-test library with no
 CI, no property tests and nothing large gets its tests marked, the guard,
-strict configuration and a Testing section: no quarantine, no large-test plugin, no
+the rows marked "adopt" for every project (strict configuration, random
+order, warnings as errors, timeout, coverage floor) and a Testing section: no quarantine, no large-test plugin, no
 property-test profiles, no CI selection.
 
 ## 3. Adopt
@@ -150,6 +152,7 @@ not adopted, and say "not adopted" where a reader would otherwise assume it:
   Every test must carry a size: <yes, require_size on | no, because ...>.
 - Large tests: marked automatically when they use <fixtures/marks>.
 - Fakes: `<directory>`; each passes `<contract suite>`.
+- Shared fixtures: `<conftest.py or module>`.
 - Order and warnings: random order <on | deferred: reason>; warnings are
   errors <yes | deferred: reason>; filtered: <name, reason>.
 - Timeout: <seconds> per test.

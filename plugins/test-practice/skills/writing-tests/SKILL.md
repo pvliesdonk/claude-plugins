@@ -130,7 +130,8 @@ Use the first that fits:
 - Put a fixture used by more than one test module in the shared fixtures
   location.
 - A test that proves flaky gets a tracking issue and the project's
-  quarantine mark, not a retry loop. Without a quarantine mark, report it to
+  quarantine mark, not a retry loop: a retry turns the failure green and
+  hides both the flake and the bug it may be. Without a quarantine mark, report it to
   the user.
 
 ## 8. Coverage

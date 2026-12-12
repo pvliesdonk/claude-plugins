@@ -32,6 +32,8 @@ large_markers = []
 
 [tool.coverage.run]
 branch = true
+# Measure the package, not the tests: its directory or import name.
+source = ["src"]
 
 [tool.coverage.report]
 # A floor, not a target: set it to the current total, never lower.

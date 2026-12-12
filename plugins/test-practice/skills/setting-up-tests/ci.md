@@ -39,7 +39,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # diff-cover compares with the base branch
       - uses: astral-sh/setup-uv@v6
@@ -65,10 +65,11 @@ jobs:
   large:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
-      - run: uv run pytest -m "large and not quarantine"
+      # Exit code 5 means no test is large yet: a pass.
+      - run: uv run pytest -m "large and not quarantine" || [ $? -eq 5 ]
 ```
 
 ## Example: scheduled runs
@@ -86,7 +87,7 @@ jobs:
   quarantine:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       # Exit code 5 means no test is quarantined: a pass.
@@ -96,7 +97,7 @@ jobs:
     env:
       HYPOTHESIS_PROFILE: nightly
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run pytest -m "not large and not quarantine"

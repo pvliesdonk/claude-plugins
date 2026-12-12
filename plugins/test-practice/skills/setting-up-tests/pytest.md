@@ -27,6 +27,8 @@ the pytest practice itself is in
   registered stops the run with `Unknown config option`. Drop the lines for
   plugins not adopted: `timeout` needs pytest-timeout, `require_size` needs
   `size_guard.py`, `large_fixtures` and `large_markers` need `large_tests.py`.
+  Without quarantine, also drop its marker line and `"-m", "not quarantine"`
+  from `addopts`.
 - Add the dev dependencies with the project's tool (`uv add --dev ...`,
   `poetry add --group dev ...`, or the requirements file it uses), and keep
   its lock file in step.
@@ -80,7 +82,8 @@ the pytest practice itself is in
 - Package: `pytest-randomly`. It shuffles on install and prints the seed;
   `-p no:randomly` turns it off for one run.
 - Existing suite: install it only after the suite passes with five
-  different seeds (`--randomly-seed=1` to `--randomly-seed=5`). Fix each order
+  different seeds, run with the plugin added for that run only
+  (`uv run --with pytest-randomly pytest --randomly-seed=N`, N from 1 to 5). Fix each order
   dependence first by having each test build its own state; a dependence you
   cannot fix now is a known exception with a tracking issue, and random order
   waits.
