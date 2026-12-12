@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,9 @@ import pytest
 pytest_plugins = ["pytester"]
 
 ASSETS = Path(__file__).resolve().parent.parent
+# The asset tests import the plugins as top-level modules, as a project would
+# after copying them.
+sys.path.insert(0, str(ASSETS))
 
 MARKERS = (
     "small: one process and one thread",

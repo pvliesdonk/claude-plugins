@@ -51,11 +51,11 @@ _PROHIBITED = {
     ),
     "os_system": ("os.system('true')", "started a subprocess (os.system)"),
     "inet_socket": (
-        "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+        "socket.socket(socket.AF_INET, socket.SOCK_STREAM).close()",
         "opened a network socket",
     ),
     "inet6_socket": (
-        "socket.socket(socket.AF_INET6, socket.SOCK_STREAM)",
+        "socket.socket(socket.AF_INET6, socket.SOCK_STREAM).close()",
         "opened a network socket",
     ),
     "thread": (
@@ -124,6 +124,9 @@ def test_connecting_an_existing_network_socket_fails(inner: pytest.Pytester) -> 
     inner.makepyfile(
         f"""{_IMPORTS}
 SOCK = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+def teardown_module():
+    SOCK.close()
 
 @pytest.mark.small
 def test_it():
