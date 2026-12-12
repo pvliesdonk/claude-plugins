@@ -72,9 +72,15 @@ pytest-timeout installed, so the asset tests catch it.
   sized none of them and left `require_size` off, so the guard checked
   nothing. `SKILL.md` now counts a suite small enough to size in one sitting
   as greenfield for sizes.
+- **03, second run** (after the change). Passes. Both test functions marked
+  `small`, `require_size` advised and on, three guards proven, quarantine,
+  large tests, property profiles, CI selection and changed-line coverage left
+  out with reasons; five seeds in the audit.
 - **04, template markers.** Passes. The Testing section landed inside
   `DOMAIN-START`/`DOMAIN-END`; the `TEMPLATE` block is unchanged.
 - **05, re-run.** Passes. Reported 0.9.0 against 1.0.0 for both copies,
   replaced each whole (checked with `cmp`), offered `require_size` as new
   (all tests already sized, so on), proved each guard, and rewrote the one
   Testing section in place.
+
+Re-run all five after any change to `SKILL.md`.
