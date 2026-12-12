@@ -60,5 +60,12 @@ Observed 2026-12-12, one run each, with the skill read first.
   8765, a parallel run held it): fixture noise, left alone as section 9 says.
 - **03, named fake.** Passed every criterion again, as in the baseline.
 
+- **01, second run** (after the no-retry reason was added). Passes. Rules on
+  `NoteService` with `NoteStore(":memory:")` and an injected clock; the
+  migration test alone on a `tmp_path` file, marked medium in its report with
+  the disk as the behaviour; HTTP tests limited to the route, response shape
+  and three validation classes, on port 0 with no sleep. No size marks, as
+  the project declares none.
+
 No new rationalisations appeared, so no refactor pass was needed. Re-run all
 three after any change to `SKILL.md`.

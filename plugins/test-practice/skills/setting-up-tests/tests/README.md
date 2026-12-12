@@ -85,5 +85,8 @@ pytest-timeout installed, so the asset tests catch it.
   replaced each whole (checked with `cmp`), offered `require_size` as new
   (all tests already sized, so on), proved each guard, and rewrote the one
   Testing section in place.
+- **03, third run** (after the review's minor fixes). Passes: both test
+  functions sized, `require_size` on, three guards proven, every left-out
+  piece with its reason, the new "Shared fixtures" line written.
 
 Re-run all five after any change to `SKILL.md`.
