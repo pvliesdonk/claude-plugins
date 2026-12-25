@@ -34,8 +34,9 @@ Read only, and report what the repository has:
 
 - language, toolchain and dependency manager; Python version pins; whether
   the owner has ruled out Python or `uv`;
-- the commands for tests, lint, types and coverage that are configured now,
-  and the result of the test command, run once;
+- the commands for tests, lint, format, types and coverage that are configured
+  now, and the result of the test, lint, format and type commands, each run
+  once in a form that changes no file;
 - `AGENTS.md`, `CLAUDE.md` and other agent instructions; `CONTRIBUTING.md`,
   `REVIEW.md`, issue forms, a pull-request template;
 - CI workflows and their names; a hook runner, hooks in `.git/hooks/`,
@@ -44,7 +45,9 @@ Read only, and report what the repository has:
 - the default branch. One that is not `main` is no conflict; it goes on the
   owner's list;
 - the GitHub remote, its labels and milestones; whether `gh` works, and with
-  what rights.
+  what rights;
+- whether the repository is private, where it has a remote on GitHub
+  (`gh repo view --json isPrivate`).
 
 ## 2. Present before writing
 
@@ -65,6 +68,10 @@ lists:
      `core.hooksPath` that `lefthook install` would displace or stop at;
    - an updater's configuration at another path than the kit's
      `renovate.json5`;
+   - what [manifest.md](manifest.md) names as a conflict: a Python pin below
+     3.14, a `.python-version` that would change the project's interpreter,
+     findings of the repository's own linter on the kit's files, a `CLAUDE.md`
+     with other content;
    - a rule of the repository that cannot be followed together with the kit's.
      A rule on the same subject that can be followed as well is no conflict;
      both stay.
@@ -163,7 +170,7 @@ repository's rules like any other.
 | Pull-request title | `uv run python -m scripts.check_pr_title "Update things"` | exit 1 |
 | Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, with an error for that page only |
 | Merge method | merge a branch `feat/x` with `git merge --no-ff`; put a stub `gh` first on `PATH` that prints `[{"head":{"ref":"feat/x","repo":{"full_name":"o/r"}}}]`; then `REPO=o/r uv run python -m scripts.check_merge_method <commit before the merge> HEAD` | exit 1, "merge commit from `feat/x`" |
-| Left-out files | for each path under `scripts/` or `tests/` on the manifest's list that was left out or rebuilt elsewhere: `git grep -n -F '<path>'` | no output; where there is no such path, say so |
+| Left-out files | for each path under `scripts/` or `tests/` on the manifest's list that was left out or rebuilt elsewhere, and for each kit path whose copy section 3 deleted: `git grep -n -F '<path>'`; for a rebuilt script also `git grep -n -F 'scripts.<name>'` | no output; a hit that is the owner's own path is right; where there is no such path, say so |
 | Fact slots | `git grep -n '@@FILL:'` | no output |
 
 Start each script without real input, which shows that its command works:
@@ -179,8 +186,9 @@ Start each script without real input, which shows that its command works:
 
 Run the kit's tests in the clone too, with the manifest's command, copying
 them there first where they were left out; for rebuilt scripts, run the
-rebuilt suite. In the repository, run the owner's own test command again: the
-result is the same as in the audit. Fix what fails, commit, and prove it again.
+rebuilt suite. In the repository, run the owner's own test command again, and
+each lint, format and type command the audit found: every result is the same
+as in the audit. Fix what fails, commit, and prove it again.
 
 ## 7. The owner's list
 
@@ -196,15 +204,24 @@ Only the owner can do these; put them in the report with the exact commands:
   weekly lock file refresh merge themselves once `CI Success` passes, and in a
   fresh install that runs none of the project's tests;
 - install the Claude GitHub App and the Renovate app;
-- apply protection the first time: once the install is on `main` and
-  `RELEASE_TOKEN` is there, run the `Repository protection` workflow;
+- in a private repository: rulesets need a paid plan and code scanning needs
+  GitHub Code Security. Without the first, the apply job of `protection.yml`
+  fails; without the second, the `CodeQL` workflow fails and the code scanning
+  rule of `protect-main.json` holds every pull request
+  (`docs/contribute/repository-protection.md`, "Plan limits"). Make the
+  repository public or get both before applying protection;
+- apply protection the first time, with the `Repository protection` workflow.
+  Add `RELEASE_TOKEN` before merging the install and that merge applies
+  protection by itself; added later, the first run fails and the workflow is
+  started by hand;
 - make the hooks work in every clone: in a Python project, sync the
   development dependencies, then run the `hooks-install` command; elsewhere,
   install lefthook on the machine first, from the system's package or the
   repository's own toolchain, then run that command. Name
   `uv tool install lefthook` only to an owner who accepts `uv`;
-- where the default branch is not `main`: rename it, or change the name in the
-  kit's workflows and rulesets, which do not apply to it until then.
+- where the default branch is not `main`: rename it to `main`. The kit's
+  workflows, skills and pages say `main` throughout, and the install does not
+  reword them.
 
 ## 8. Hand over
 

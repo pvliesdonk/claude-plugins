@@ -33,7 +33,7 @@ of this repository):
   line or a path) names the rebuilt one, so no installed file points at a
   script that is not there. Check: search the result for each original script
   name and path (`<name>.py`, `scripts/<name>.py`, `scripts.<name>`): none
-  left outside a rebuilt script's own comments.
+  left.
 - In the skill files no line changes other than those and the lines that show
   the form of a pin. Check: `diff` each file under the assets'
   `.agents/skills/` against the file at the same path in the result: every
