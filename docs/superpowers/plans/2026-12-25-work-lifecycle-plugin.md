@@ -180,7 +180,7 @@ Directives per file. "Remove" means remove the smallest unit that names the thin
 | `dot-github/PULL_REQUEST_TEMPLATE.md` | remove the threat-model line |
 | `dot-github/ISSUE_TEMPLATE/*.yml` | remove product wording and any sentence naming a file the kit does not install; `private-contact-request.yml` stays and loses its pointers to the security and conduct files |
 | `dot-github/labels.toml` | keep `bug`, `feature`, `research`, `decay`, `question`, `contact`, `refinement`, `ready`; `accessibility` and `good first issue` go, since only the OpenSSF map names them |
-| `dot-github/workflows/ci.yml` | keep the jobs `references`, `pr-title`, `check-renovate` and `ci-success`, with `ci-success` needing exactly those; each `make <target>` becomes the command it runs (`uv run scripts/check_references.py`; `uv run python -m scripts.check_pr_title "$PR_TITLE"`; the `npx` validator line with the Renovate version in the workflow's `env`); remove `UV_LOCKED`; `check-renovate` uses `node-version: lts/*`; a comment says where a project adds its own jobs and that each must be listed under `ci-success` |
+| `dot-github/workflows/ci.yml` | keep the jobs `references`, `pr-title`, `check-renovate` and `ci-success`, with `ci-success` needing exactly those; in its script, the skipped-gate exception keeps `pr-title` alone (the `sign-off` and `test-browser` exceptions and the `renovate` variable go); each `make <target>` becomes the command it runs (`uv run scripts/check_references.py`; `uv run python -m scripts.check_pr_title "$PR_TITLE"`; the `npx` validator line with the Renovate version in the workflow's `env`); remove `UV_LOCKED`; `check-renovate` uses `node-version: lts/*`; a comment says where a project adds its own jobs and that each must be listed under `ci-success` |
 | `dot-github/workflows/{claude-code-review,claude}.yml` | install steps and project commands become slots; remove issue numbers |
 | `dot-github/workflows/codeql.yml` | the language list becomes `["@@FILL:codeql-languages@@", actions]` |
 | `dot-github/workflows/protection.yml` | remove what serves only whatshisname; fix what the checker reports |
@@ -281,7 +281,7 @@ def test_zero_before_checks_the_head_commit_only(repo):
 
 - [ ] **Step 5: Run the tests and see them pass**, six of six.
 
-- [ ] **Step 6: Add the CI job** to `ci.yml` and list it under `ci-success`, which accepts it as skipped on a pull request, as it accepts `pr-title` skipped on a push.
+- [ ] **Step 6: Add the CI job** to `ci.yml` and list it under `ci-success`. The aggregate's script excuses a skipped gate by name, so add the line that excuses `merge-method` when it is skipped and the event is `pull_request`, beside the one that excuses `pr-title` on any other event. Without it every pull request fails `CI Success`.
 
 ```yaml
   merge-method:
@@ -306,6 +306,15 @@ def test_zero_before_checks_the_head_commit_only(repo):
           AFTER: ${{ github.sha }}
         run: uv run python -m scripts.check_merge_method "$BEFORE" "$AFTER"
 ```
+
+- [ ] **Step 6a: Prove the aggregate.** No step runs the kit's `ci.yml` on GitHub, so run the `ci-success` script by hand: put its `run` block in a file and call it with `NEEDS` and `EVENT` set.
+
+  | `EVENT` | `NEEDS` results | Expected |
+  |---|---|---|
+  | `pull_request` | all `success`, `merge-method` `skipped` | exit 0 |
+  | `push` | all `success`, `pr-title` `skipped` | exit 0 |
+  | `push` | `merge-method` `failure` | exit 1, naming the gate |
+  | `pull_request` | `pr-title` `skipped` | exit 1 |
 
 - [ ] **Step 7: Write the rulesets and settings.**
   - `protect-integration-branches.json`: markdown-vault-mcp's file at `152ae0e` with `"bypass_actors": []` and `"allowed_merge_methods": ["squash", "merge"]`.
