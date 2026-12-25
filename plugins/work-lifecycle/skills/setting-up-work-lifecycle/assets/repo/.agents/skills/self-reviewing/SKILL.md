@@ -182,10 +182,7 @@ For each candidate:
 - Strike it if it matches the exclusion list: pre-existing on untouched
   lines; territory of a linter, type-checker, or CI job; an intentional
   change serving the PR's stated goal; silenced in code with an
-  explanatory `# noqa` / `# type: ignore`, or in TypeScript and Svelte
-  `// eslint-disable-next-line <rule> -- <reason>`,
-  `// @ts-expect-error <reason>`, `// prettier-ignore` with its reason or
-  `<!-- svelte-ignore <code> -->`; a general quality opinion no written
+  explanatory `# noqa` / `# type: ignore`; a general quality opinion no written
   rule codifies; something a senior reviewer would not raise.
 - Where one command can settle it, run that one command and believe the
   result over your reasoning.
@@ -255,7 +252,7 @@ has already answered its own first round.
 
 ## Pushing without a record
 
-`make install` installs the hook. It checks the tip of every branch a push
+`lefthook install` installs the hook. It checks the tip of every branch a push
 sends (a `gh stack push` sends several), and lets deleted branches and refs
 that are not branches (tags, notes) through. When it cannot find lefthook at
 all, it says so and lets the push through (`lefthook.yml`). Skip it only by name, for one push:

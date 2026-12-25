@@ -36,8 +36,8 @@ contradict, and keep three sections:
 - **Open questions:** what still keeps the issue from `ready`.
 
 Answers too long for an issue go on a page in `docs/superpowers/specs/`,
-linked under Decisions. A term goes to the ontology and a decision that is
-costly to reverse to `docs/decisions/`, each under its own rules.
+linked under Decisions. A decision that is
+costly to reverse goes to `docs/decisions/`, under its own rules.
 
 What stands under Decisions as the owner's dated answer, on a `ready` issue,
 is the owner's decision, so do not ask it again. When a major question
