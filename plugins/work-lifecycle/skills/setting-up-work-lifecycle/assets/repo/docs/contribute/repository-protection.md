@@ -29,8 +29,8 @@ The reasoning:
   patch/minor auto-merge. The pull request requirement still routes every
   change through CI and the review tooling; the check requirement is what
   holds an auto-merge until CI is green.
-- **The branch must be up to date with `main`** (strict status checks,
-  #129). Otherwise two pull requests green on the same base both merge, and
+- **The branch must be up to date with `main`** (strict status checks).
+  Otherwise two pull requests green on the same base both merge, and
   nothing ran CI on the two together until the push run on `main`. Renovate
   rebases its own branches when they fall behind (`rebaseWhen` `auto` turns
   into `behind-base-branch` when it auto-merges or `main` requires
@@ -38,14 +38,11 @@ The reasoning:
   merge sends each open pull request back for an update and a fresh CI run,
   pull requests are not opened side by side unless they form a stack
   (`AGENTS.md`, PR Discipline).
-- **CodeQL's findings block a merge** (#78). CodeQL runs as a workflow of
+- **CodeQL's findings block a merge**. CodeQL runs as a workflow of
   its own (`codeql.yml`), so `CI Success` cannot wait for it; the
   ruleset's code scanning rule does instead. A pull request cannot merge
   while CodeQL's analysis is still running, or when it finds an alert of
-  severity "error" or of security severity high or critical. The thresholds
-  are a proposal on #78 for the owner to confirm. Scorecard's alerts are
-  practice checks, not findings in the code, and the rule does not require
-  Scorecard.
+  severity "error" or of security severity high or critical.
 
   A pull request is also held when CodeQL has no analysis for it: a run
   cancelled by a newer push is replaced by that push's run, so wait for it;
@@ -53,13 +50,13 @@ The reasoning:
   from a fork gets its analysis uploaded is not yet known. An alert that is
   wrong is dismissed in code scanning with its reason; one that is right is
   fixed. If an alert already open on `main` turns out to hold every pull
-  request, the owner merges the fix with the pull-request bypass (#93),
+  request, the owner merges the fix with the pull-request bypass,
   which is what that bypass is kept for.
 - **`CI Success` must come from the GitHub Actions app** (`integration_id`
   15368, `gh api /apps/github-actions`). Unpinned, a required check is
   satisfied by a commit status or check run of that name from anyone allowed
   to post one; the Renovate app holds that right, so it could pass its own
-  pull request without CI (#117).
+  pull request without CI.
 
 ## Who bypasses, and how
 
@@ -74,8 +71,8 @@ So a direct push to `main` is refused for the owner as for everyone else,
 and every change reaches `main` through a pull request. The owner keeps one
 deliberate override: merging a pull request whose `CI Success` has not
 passed, for when a broken check blocks its own fix. The owner chose this
-over `always`, which also let an admin push straight to `main`, on #93
-(17 December 2026). The rulesets stay editable by an admin either way, so
+over `always`, which also let an admin push straight to `main`.
+The rulesets stay editable by an admin either way, so
 neither choice can lock the owner out.
 
 Everyone below admin, including outside collaborators, write-role
@@ -100,14 +97,10 @@ The apply step needs `administration: write`, a permission the default
 `GITHUB_TOKEN` cannot be granted, so it runs with `RELEASE_TOKEN`, a
 repository admin's token.
 
-The `apply` and `check` jobs name the deployment environment `protection`
-(#94), but `RELEASE_TOKEN` stays a repository secret. The token is shared
-with the release and container-publishing workflows on the roadmap, so it
-is not moved into the environment, and a workflow on any branch can still
+The `apply` and `check` jobs name the deployment environment `protection`,
+but `RELEASE_TOKEN` stays a repository secret, so a workflow on any branch can still
 read it. The environment is created the first time `protection.yml` runs,
-with no branch policy. Giving each workflow a credential of its own, with
-the admin one kept in `protection` and limited to `main`, waits until those
-workflows run (#220).
+with no branch policy.
 
 ## Requiring a check outside `ci.yml`
 

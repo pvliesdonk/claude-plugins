@@ -1,5 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Peter van Liesdonk
 # SPDX-License-Identifier: MIT
+
+# /// script
+# requires-python = ">=3.14"
+# dependencies = ["markdown-it-py>=3,<5", "pyyaml>=6"]
+# ///
 """Check the reference pages, their frontmatter and markers, and the bundle that holds them.
 
 A reference page records how something outside the repository behaves. The
@@ -55,7 +60,7 @@ The body is parsed as CommonMark, and markers are looked for only in the
 runs of plain text it yields: code spans, indented and fenced code blocks,
 HTML blocks, inline HTML tags and comments, and link definitions are not read.
 A marker must sit in one run of text, so one that emphasis, a link, a code
-span or a line break splits is not read and gets no finding (#104).
+span or a line break splits is not read and gets no finding.
 
 A page whose ``stale_after`` day (in UTC) has come is marked ``RE-RESEARCH``
 in its summary line, and fails the run only with ``--strict``. Without

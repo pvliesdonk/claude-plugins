@@ -31,10 +31,6 @@ sources:
     title: claude-code-action's src/create-prompt/index.ts at the pinned commit
     resource: https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/create-prompt/index.ts
     accessed: 2026-12-16
-  - id: git-commit-wrapper
-    title: claude-code-action's scripts/git-commit.sh at the pinned commit
-    resource: https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/scripts/git-commit.sh
-    accessed: 2026-12-16
   - id: sandbox-setup
     title: Claude Code, sandbox setup
     resource: https://code.claude.com/docs/en/sandbox-setup
@@ -48,9 +44,7 @@ sources:
 # claude-code-action's subprocess isolation, its commits, and Claude Code's sandbox
 
 `.github/workflows/claude.yml` and `.github/workflows/claude-code-review.yml`
-set neither `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` nor a sandbox, by decision
-[0004](../../decisions/0004-claude-commands-unisolated.md). They did from #176
-to that decision; this page records the behaviour that led there, for
+set neither `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` nor a sandbox; this page records the behaviour that led there, for
 whoever reconsiders it.
 
 ## The action
@@ -75,8 +69,8 @@ whoever reconsiders it.
 ## The action's commits
 
 `.github/workflows/claude.yml` lets Claude commit to a pull request's branch
-when a comment asks it to. No such commit has been made yet on this
-repository; the claims below are read from the action's source.
+when a comment asks it to. No such commit has been made yet on the
+repository this page was written in; the claims below are read from the action's source.
 
 - `use_commit_signing` defaults to `false`, and `claude.yml` does not set
   it. Then Claude commits with git through the action's wrappers.
@@ -88,12 +82,8 @@ repository; the claims below are read from the action's source.
   and `41898282`. [source: git-config] (`configureGitAuth`)
   [source: action-yml] (`bot_name`, `bot_id`)
 - The action's prompt asks for a `Co-authored-by` trailer naming the user
-  whose comment started the run. It asks for no `Signed-off-by` line.
+  whose comment started the run.
   [source: create-prompt] (`coAuthorLine` and the commit instructions)
-- The commit wrapper accepts `-s` and `--signoff`, so a sign-off is possible
-  if Claude is told to add one. It would then name the author git is
-  configured with. [source: git-commit-wrapper] (the accepted flags) That
-  the sign-off names `claude[bot]` is [unverified]: no commit has shown it.
 
 ## Claude Code
 
@@ -115,9 +105,9 @@ repository; the claims below are read from the action's source.
   no Bash command at all, contrary to that default: each failed with
   `Sandbox is required but failed to initialize: Sandbox dependencies not
   available: socat not installed`, and running outside the sandbox was not
-  allowed. The run itself ended green. [observed: run 49556122793 of Claude
-  Code Review on pull request #172, which quotes the error in its comment;
-  run 49556151615 on #173 reports the same, and its log shows the action's
+  allowed. The run itself ended green. [observed: a run of Claude
+  Code Review, which quotes the error in its comment;
+  a second run reports the same, and its log shows the action's
   install step skipped]
 - Neither page says that the scrub's PID namespace is the sandbox, or that
   a missing sandbox dependency stops every command once the scrub is set.
@@ -128,7 +118,7 @@ repository; the claims below are read from the action's source.
   Claude Code couldn't confirm where this repository keeps its git data";
   without it, with or without the sandbox, it followed REVIEW.md from the
   default branch. [observed: `claude -p "/code-review low"` in a scratch
-  clone, Claude Code 2.1.347 on Arch Linux (#185)] Why the scrub has this
+  clone, Claude Code 2.1.347 on Arch Linux] Why the scrub has this
   effect is not known. [unverified: the skill's check is not documented]
 - Not covered: what the sandbox allows of file writes and network; the
-  workflows no longer use it (#171).
+  workflows do not use it.

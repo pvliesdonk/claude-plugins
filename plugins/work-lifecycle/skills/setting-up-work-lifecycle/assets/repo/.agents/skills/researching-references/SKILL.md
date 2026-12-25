@@ -54,7 +54,7 @@ declares `okf_version: "0.3"` and lists the pages, and `log.md` records each
 research pass under a `## YYYY-MM-DD` heading, newest first. Any OKF consumer
 (a vault server, the plugin's `validate_okf.py`) therefore reads trust and
 staleness from the same fields the checker enforces. The frontmatter is the
-contract, checked by `scripts/check_references.py` (`make references`):
+contract, checked by `scripts/check_references.py` (`uv run scripts/check_references.py`):
 
 | Key | Meaning |
 | --- | --- |
@@ -123,7 +123,7 @@ Nothing below requires a particular agent or a workflow engine.
    from the module docstring of the code that depends on it and from the
    design-doc section it informs; an agent fixing that code reads the
    module first, not the always-loaded file. Run
-   `make references` and fix what it reports;
+   `uv run scripts/check_references.py` and fix what it reports;
    where the open-knowledge-format plugin is installed, its
    `validate_okf.py docs/design/reference` is the independent conformance
    check.
@@ -135,11 +135,11 @@ look deliberate, reported.
 
 ## Maintaining references
 
-- `make references` lists every reference with its
+- `uv run scripts/check_references.py` lists every reference with its
   status, trust tier and marker counts and exits non-zero on a contract
   violation: a missing key, a `[source: id]` with no matching source, a
   `[pins: ...]` that names a test that does not exist, a bundle root without
-  its `okf_version` marker. `uv run python -m scripts.check_references
+  its `okf_version` marker. `uv run scripts/check_references.py
   --strict` also fails on a passed `stale_after`. CI's `references` job runs
   the same check and marks stale pages `RE-RESEARCH` without failing, so a
   reference expiring never turns the build red on a day nobody changed

@@ -4,10 +4,6 @@
 # Settings for the CodeQL analysis in .github/workflows/codeql.yml.
 name: CodeQL config
 
-# Paraglide's output and the build are generated, and not in the repository
-# anyway; tests are analysed like the rest. Add a path here only for code
+# Tests are analysed like the rest. Add a path here (`paths-ignore`) only for code
 # this project does not write. Suppress a single false positive on the
 # alert itself, with the reason, rather than by a filter here.
-paths-ignore:
-  - client/src/lib/paraglide
-  - client/build

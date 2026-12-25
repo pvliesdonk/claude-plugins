@@ -1,19 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Peter van Liesdonk
 # SPDX-License-Identifier: MIT
 
-# Runs the gates of `make check`, and the dependency audits and the secret
-# scan, which `make check` leaves out (they need the network or Docker), on
-# every pull request and on main, one job per gate and side (server,
-# client), and reports them through one job:
+# Runs the gates on every pull request and on main, one job per gate, and
+# reports them through one job:
 # CI Success. Branch rules require only that job, so adding a gate never
 # means editing the rules. One more gate, pr-title, checks a pull request's
-# title: it runs only on pull requests and is not part of `make check`.
-# The browser tests, which `make check` leaves out too (they need a
-# browser), run on main, on a manual run and on Renovate's pull requests,
-# not on any other pull request (#406).
+# title: it runs only on pull requests.
 #
-# To add a gate: add a job that calls a `make` target, and add its id to
-# `needs` of ci-success.
+# To add a gate of this project (its tests, its linter): add a job after
+# check-renovate, and add its id to `needs` of ci-success.
 name: CI
 
 on:
@@ -29,9 +24,6 @@ on:
     types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
-  # A manual run builds the image whatever changed; on main it also
-  # publishes, which recovers a build that a failed gate kept from being
-  # published.
   workflow_dispatch:
 
 # A pull request's runs share one group, so a new push cancels the run for
@@ -45,156 +37,13 @@ permissions:
   contents: read
 
 env:
-  # `uv run` otherwise rewrites a uv.lock that no longer matches
-  # pyproject.toml and carries on. With this it fails instead.
-  UV_LOCKED: "1"
+  # The Renovate release whose validator checks the file. Mend's hosted app
+  # runs a release of Mend's choosing; a custom manager in renovate.json5 moves
+  # this line to each new minor or patch release on npm once it is three days
+  # old, and offers a major one to the owner.
+  RENOVATE_VERSION: 45.48.2
 
 jobs:
-  lint-server:
-    name: Lint (server)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # The uv version comes from `required-version` in pyproject.toml.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make lint-server
-
-  types-server:
-    name: Types (server)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make types-server
-
-  boundary-server:
-    name: Boundary (server)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make boundary-server
-
-  coverage-server:
-    name: Tests and coverage (server)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          # The changed-line floor compares with origin/main, which a
-          # checkout of one commit does not have.
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make coverage-server
-      # For the sonar job, on every event: the analysis of main is the one
-      # the project's ratings show.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: coverage-server
-          path: coverage.xml
-          if-no-files-found: error
-          retention-days: 7
-
-  lint-client:
-    name: Lint (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # Node only: the npm that ships with it installs from the lockfile.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make install-client
-      - run: make lint-client
-
-  types-client:
-    name: Types (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make install-client
-      - run: make types-client
-
-  boundary-client:
-    name: Boundary (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make install-client
-      - run: make boundary-client
-
-  coverage-client:
-    name: Tests and coverage (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          # For the changed-line floor, as in coverage-server.
-          fetch-depth: 0
-          persist-credentials: false
-      # uv as well as Node: the changed-line check is diff-cover, from the
-      # root's Python environment.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      # Not `make install`, which also installs the git hooks.
-      - run: make install-server install-client
-      - run: make coverage-client
-      # For the sonar job: SonarQube Cloud reads the client's coverage as
-      # LCOV, not as the Cobertura report the changed-line floor reads.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: coverage-client
-          path: client/coverage/lcov.info
-          if-no-files-found: error
-          retention-days: 7
-
-  build-client:
-    name: Build (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make install-client
-      - run: make build-client
-
   references:
     name: References
     runs-on: ubuntu-latest
@@ -203,81 +52,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      # The uv version comes from `required-version` in pyproject.toml.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make references
-
-  licences:
-    name: Licences
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # The uv version comes from `required-version` in pyproject.toml.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make install-server
-      - run: make licences
-
-  sonar:
-    name: SonarQube
-    # CI-based SonarQube Cloud analysis of both languages, with the coverage
-    # reports of the two test jobs. Settings: sonar-project.properties. Its
-    # own job, so SONAR_TOKEN is never in the environment the tests ran in.
-    #
-    # The scan waits for the quality gate (sonar.qualitygate.wait) and fails
-    # when the gate does. On a pull request from a fork, which GitHub gives
-    # no secrets, the scan is skipped with a notice and the job passes. In
-    # any other run a missing SONAR_TOKEN fails the job, so a removed or
-    # renamed secret cannot switch the gate off unseen.
-    #
-    # No dependency is installed here: an install script would run in the
-    # job that holds the token. So client/tsconfig.json's base under
-    # client/.svelte-kit/ is missing, and the TypeScript analysis warns and
-    # goes on without it (#89).
-    needs:
-      - coverage-server
-      - coverage-client
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check for SONAR_TOKEN
-        id: token
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          FROM_FORK: ${{ github.event.pull_request.head.repo.fork == true }}
-        run: |
-          if [ -n "$SONAR_TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          elif [ "$FROM_FORK" = "true" ]; then
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::SONAR_TOKEN is not available to a pull request from a fork, so the SonarQube analysis was skipped"
-          else
-            echo "::error::SONAR_TOKEN is missing. Only a pull request from a fork may run without it; add the secret to the repository."
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        if: steps.token.outputs.present == 'true'
-        with:
-          # Full history: SonarQube Cloud uses blame to decide which lines
-          # are new code.
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        if: steps.token.outputs.present == 'true'
-        with:
-          name: coverage-server
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        if: steps.token.outputs.present == 'true'
-        with:
-          name: coverage-client
-          path: client/coverage
-      - uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079  # v9.0.0
-        if: steps.token.outputs.present == 'true'
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      - run: uv run scripts/check_references.py
 
   pr-title:
     name: Pull-request title
@@ -308,85 +84,7 @@ jobs:
         run: |
           PR_TITLE="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .title)"
           export PR_TITLE
-          make pr-title
-
-  sign-off:
-    name: Sign-off
-    # Every commit of a pull request carries its author's sign-off (DCO).
-    # The squash merge carries the sign-offs into the commit on main, so a
-    # push to main has nothing new to check and the job is skipped there;
-    # ci-success allows that by name. Merge commits are skipped
-    # (scripts/check_sign_off.py says why).
-    if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          # The check reads every commit of the pull request.
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - name: Check the pull request's commits
-        env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-        run: make sign-off SIGN_OFF_RANGE="${PR_BASE}..${PR_HEAD}"
-
-  audit-server:
-    name: Dependency audit (server)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - run: make audit-server
-
-  audit-client:
-    name: Dependency audit (client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # npm audit reads the lockfile; nothing is installed.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make audit-client
-
-  secrets:
-    name: Secret scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          # The scan reads the commits of the range, not only the last one.
-          fetch-depth: 0
-          persist-credentials: false
-      # A pull request: its commits that the base does not have. A push: the
-      # commits it added; or all history when there is no earlier commit, or
-      # when a force push left the earlier commit out of the clone.
-      - name: Scan the new commits
-        env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            range="${PR_BASE}..${PR_HEAD}"
-          elif [ -z "${BEFORE//0/}" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
-            range="$GITHUB_SHA"
-          else
-            range="${BEFORE}..${GITHUB_SHA}"
-          fi
-          echo "Scanning $range"
-          make secrets SECRETS_RANGE="$range"
+          uv run python -m scripts.check_pr_title "$PR_TITLE"
 
   check-renovate:
     name: Renovate settings
@@ -397,151 +95,11 @@ jobs:
         with:
           persist-credentials: false
       # Node only: the validator comes from npm, at the release
-      # RENOVATE_VERSION in the Makefile names.
+      # RENOVATE_VERSION above names.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version-file: client/.node-version
-      - run: make check-renovate
-
-  contract:
-    name: Contract (API client)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # Both sides: the server writes its API description, and the client's
-      # generator turns it into the types that are compared with the committed ones.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      # Not `make install`, which also installs the git hooks.
-      - run: make install-server install-client
-      - run: make contract
-
-  test-browser:
-    name: Browser tests (client)
-    # Large tests run after merge (owner, #406): on a push to main and on a
-    # manual run. A break they find on main fails CI Success there, which
-    # keeps the image from being published. Before a push that reaches what
-    # they exercise, AGENTS.md asks for them locally. Renovate's pull requests
-    # run them too: their non-major updates merge unread once CI Success
-    # passes (threat model, T11), and nobody runs them locally. Renovate's is
-    # recognised as Claude's review skip recognises it (claude-code-review.yml):
-    # opened by renovate[bot] from a branch named renovate/..., which guards
-    # against a mistake, not against someone with push access.
-    # This condition and ci-success's exception for test-browser are one
-    # rule: change both together.
-    if: >-
-      github.event_name != 'pull_request' ||
-      (startsWith(github.event.pull_request.head.ref, 'renovate/') &&
-        github.event.pull_request.user.login == 'renovate[bot]')
-    runs-on: ubuntu-latest
-    # Each test twice: in Chromium and in WebKit.
-    timeout-minutes: 25
-    # WebKit runs in Playwright's own image, which holds the system libraries
-    # it needs. Installing them takes 140 MB from Ubuntu's package mirror,
-    # which at times took over a quarter of an hour (#412).
-    env:
-      WEBKIT_IN_DOCKER: 1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-      # Both sides: the tests start the server and the built page.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      - run: make install-server install-client
-      # Chromium's system libraries are the runner's, which has Chrome. A
-      # download that hangs fails here, not at the job's limit.
-      - run: make install-browser
-        timeout-minutes: 5
-      - run: make test-browser
-      # The trace of a failed test: open it with `npx playwright show-trace`.
-      - if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: playwright-traces
-          path: client/test-results/
-          retention-days: 7
-
-  image:
-    name: Image
-    # Always runs, so that CI Success needs no exception for a skipped gate;
-    # its first step decides whether there is anything to build. A pull
-    # request builds when the image's recipe changes; main builds when
-    # anything that goes into the image changes (scripts/image_inputs.py).
-    # It checks the image it built, and on main saves that same image for
-    # publishing, so what is published is what was checked.
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    outputs:
-      built: ${{ steps.decide.outputs.built }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          # The whole history, to list what changed since the base.
-          fetch-depth: 0
-      - name: Decide whether to build
-        id: decide
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BEFORE: ${{ github.event.before }}
-        # A pull request compares its own commits with the point it branched
-        # from (three dots), not with whatever main holds now. A push builds
-        # when its `before` is all zeros or not in the clone (a new branch, a
-        # force push): there is nothing to compare with. pipefail, so a failing
-        # git diff fails the step instead of reading as "nothing changed";
-        # --no-renames lists a file moved out of the image under its old path
-        # too, and quotePath=false keeps non-ASCII names as they are.
-        run: |
-          set -euo pipefail
-          changed() { git -c core.quotePath=false diff --no-renames --name-only "$@"; }
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            built=true
-          elif [ "$EVENT" = "pull_request" ]; then
-            built=$(changed "$BASE...$HEAD_SHA" | python3 -m scripts.image_inputs pr)
-          elif [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            built=true
-          else
-            built=$(changed "$BEFORE" "$GITHUB_SHA" | python3 -m scripts.image_inputs main)
-          fi
-          echo "built=$built" | tee -a "$GITHUB_OUTPUT"
-      - if: ${{ steps.decide.outputs.built == 'true' }}
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
-      # Loaded into the runner's Docker, not pushed: the check runs on it next.
-      - if: ${{ steps.decide.outputs.built == 'true' }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
-        with:
-          context: .
-          load: true
-          push: false
-          tags: whatshisname:ci
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          # Only pull requests read the shared cache: other jobs on main run
-          # dev-only dependencies that could write to it, and the image built
-          # on main is the one published.
-          cache-from: ${{ github.event_name == 'pull_request' && 'type=gha' || '' }}
-          cache-to: type=gha,mode=max
-      - if: ${{ steps.decide.outputs.built == 'true' }}
-        run: make image-check IMAGE=whatshisname:ci
-      - if: ${{ steps.decide.outputs.built == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-        run: docker save whatshisname:ci -o image.tar
-      - if: ${{ steps.decide.outputs.built == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: image
-          path: image.tar
-          retention-days: 1
+          node-version: lts/*
+      - run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
 
   ci-success:
     name: CI Success
@@ -550,30 +108,11 @@ jobs:
     # required check as passed, so this job must never be skipped itself.
     # A gate that may legitimately be skipped (one that runs only on pull
     # requests, say) has to be allowed for by name here when it is added.
-    # Allowed now: pr-title and sign-off, skipped outside pull requests, and
-    # test-browser, skipped on a pull request that is not Renovate's.
+    # Allowed now: pr-title, skipped outside pull requests.
     needs:
-      - lint-server
-      - types-server
-      - boundary-server
-      - coverage-server
-      - lint-client
-      - types-client
-      - boundary-client
-      - coverage-client
-      - build-client
       - references
-      - licences
-      - sonar
       - pr-title
-      - sign-off
-      - audit-server
-      - audit-client
-      - secrets
       - check-renovate
-      - contract
-      - test-browser
-      - image
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -583,24 +122,16 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
-          # Empty outside a pull request.
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
-        # Each gate must have succeeded, except that pr-title and sign-off
-        # may be skipped on an event that is not a pull request, and
-        # test-browser on a pull request that is not Renovate's. That test is
-        # the one in test-browser's `if:`; change both together.
+        # Each gate must have succeeded, except that pr-title
+        # may be skipped on an event that is not a pull request.
         run: |
           failed=0
           seen=0
-          renovate=false
-          if [ "$EVENT" = "pull_request" ] && [ "$PR_AUTHOR" = "renovate[bot]" ] && [[ "$PR_BRANCH" == renovate/* ]]; then renovate=true; fi
           while read -r gate result; do
             seen=$((seen + 1))
             echo "$gate: $result"
             if [ "$result" = "success" ]; then continue; fi
-            if { [ "$gate" = "pr-title" ] || [ "$gate" = "sign-off" ]; } && [ "$result" = "skipped" ] && [ "$EVENT" != "pull_request" ]; then continue; fi
-            if [ "$gate" = "test-browser" ] && [ "$result" = "skipped" ] && [ "$EVENT" = "pull_request" ] && [ "$renovate" = "false" ]; then continue; fi
+            if [ "$gate" = "pr-title" ] && [ "$result" = "skipped" ] && [ "$EVENT" != "pull_request" ]; then continue; fi
             echo "::error::Gate $gate did not pass (result: $result)"
             failed=1
           done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<< "$NEEDS")
@@ -608,73 +139,3 @@ jobs:
           if [ "$seen" -eq 0 ]; then echo "::error::No gate results were read"; exit 1; fi
           if [ "$failed" -ne 0 ]; then exit 1; fi
           echo "Every gate passed."
-
-  publish:
-    name: Publish image
-    # Only on main, only once every gate passed, and only when the image job
-    # built something. It pushes the image that job checked, loaded from its
-    # artifact, never a rebuild. Pull requests never reach it, so it is the
-    # one job that holds `packages: write`.
-    needs: [ci-success, image]
-    # !cancelled() and explicit results, not the implicit success(): pr-title
-    # and sign-off are skipped outside pull requests, and a skip upstream of
-    # CI Success would otherwise skip this job on every run on main
-    # (actions/runner#2205). Not always(): a failed gate must still stop it.
-    if: ${{ !cancelled() && needs.ci-success.result == 'success' && needs.image.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.image.outputs.built == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      packages: write
-    # Runs queue rather than push at once. A waiting run is replaced by a
-    # newer one, never cancelled mid-push. Order comes from the edge step
-    # below, not from the queue: runs join it when their gates finish.
-    concurrency:
-      group: publish-edge
-      cancel-in-progress: false
-    steps:
-      # History, to tell whether the published edge is newer than this commit.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: image
-      - run: docker load --input image.tar
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push as sha-<commit>
-        env:
-          REPOSITORY: ghcr.io/${{ github.repository }}
-        run: |
-          docker tag whatshisname:ci "$REPOSITORY:sha-${GITHUB_SHA::7}"
-          docker push "$REPOSITORY:sha-${GITHUB_SHA::7}"
-      # edge only moves forward: it stays when it already carries a newer
-      # commit of main (a later merge whose gates finished first, or a re-run
-      # of an older run). No edge yet, or one from history main no longer
-      # has, is replaced. Any other failure to read edge fails the job.
-      - name: Move edge forward
-        env:
-          REPOSITORY: ghcr.io/${{ github.repository }}
-        run: |
-          set -euo pipefail
-          if docker pull --quiet "$REPOSITORY:edge" > /dev/null 2> pull.err; then
-            current=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$REPOSITORY:edge")
-            if [ -n "$current" ] && [ "$current" != "$GITHUB_SHA" ] && git merge-base --is-ancestor "$GITHUB_SHA" "$current" 2> /dev/null; then
-              echo "::notice::edge already carries $current, newer than $GITHUB_SHA; edge stays."
-              exit 0
-            fi
-          # ghcr.io may refuse a pull of a package that does not exist yet as
-          # `denied`; a push it denies would fail below just the same.
-          elif grep -qiE "not found|manifest unknown|denied" pull.err; then
-            echo "No edge published yet."
-          else
-            cat pull.err >&2
-            exit 1
-          fi
-          docker tag whatshisname:ci "$REPOSITORY:edge"
-          docker push "$REPOSITORY:edge"

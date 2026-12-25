@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 // Renovate's settings for this repository. Mend's hosted Renovate app runs
-// Renovate and opens its pull requests as renovate[bot]; `make
-// check-renovate` validates this file.
+// Renovate and opens its pull requests as renovate[bot]; the
+// check-renovate job of ci.yml validates this file.
 // How Renovate behaves with these settings: docs/design/reference/renovate.md.
 //
 // Every non-major update (minor, patch, digest, pin, the lockfile refresh)
 // merges itself through GitHub's auto-merge once CI Success passes, GitHub
-// Actions, Python and typescript-eslint included; major updates and the
-// build backend wait for a person.
+// Actions included; major updates wait for a person.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
@@ -22,41 +21,29 @@
     // Renovate keeps both current and pins any action added by tag.
     'helpers:pinGitHubActionDigests',
   ],
-  // Only these managers: the repository holds files other managers would
-  // read without being meant as dependencies (the prototype's HTML).
+  // Only these managers: the repository may hold files other managers would
+  // read without being meant as dependencies.
   enabledManagers: [
-    'pep621', // pyproject.toml and uv.lock
-    'pyenv', // .python-version
-    'npm', // client/package.json and package-lock.json
-    'nodenv', // client/.node-version
     'github-actions',
-    // The images in Dockerfile: the bases of its stages and uv's image, each
-    // pinned by digest.
-    'dockerfile',
-    // RENOVATE_VERSION in the Makefile (customManagers below).
+    // RENOVATE_VERSION in ci.yml (customManagers below).
     'custom.regex',
+    // @@FILL:renovate-managers@@
   ],
   customManagers: [
     {
       customType: 'regex',
-      description: 'The Renovate release whose validator `make check-renovate` runs.',
-      managerFilePatterns: ['/^Makefile$/'],
-      matchStrings: ['RENOVATE_VERSION := (?<currentValue>\\S+)'],
+      description: 'The Renovate release whose validator the check-renovate job runs.',
+      managerFilePatterns: ['/^\\.github/workflows/ci\\.yml$/'],
+      matchStrings: ['RENOVATE_VERSION: (?<currentValue>\\S+)'],
       depNameTemplate: 'renovate',
       datasourceTemplate: 'npm',
     },
   ],
   // RENOVATE_VERSION gets a group of its own (packageRules below).
-  // The version ranges in pyproject.toml and package.json state what the
+  // The version ranges in the project's manifests state what the
   // code needs; an update that fits them changes only the lockfile.
   rangeStrategy: 'update-lockfile',
   semanticCommits: 'enabled',
-  // Every commit carries a sign-off, which the Sign-off job requires. The app
-  // commits through GitHub's API, and GitHub records every commit's author as
-  // renovate[bot] whatever gitAuthor says, so the sign-off names that author.
-  // It is a fixed string: a change of the app's address would part the two,
-  // so the check accepts a bot's sign-off by its name alone (#138).
-  commitBody: 'Signed-off-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>',
   // platformAutomerge stays at its default: Renovate turns on GitHub's
   // auto-merge, which merges as soon as CI Success, the check the branch
   // rules require, passes (allow_auto_merge in
@@ -65,9 +52,9 @@
   // source (npm, PyPI, action tags and digests, images), is taken three days
   // after it is published: a compromised release is usually withdrawn before
   // then, and nobody reads a routine update before it merges. Not covered:
-  // an indirect dependency the package manager resolves, and a pin (#115).
+  // an indirect dependency the package manager resolves, and a pin.
   // An update with no publish date is not taken at all: it waits on the
-  // Dependency Dashboard until the owner forces it (#139; AGENTS.md).
+  // Dependency Dashboard until the owner forces it (AGENTS.md).
   minimumReleaseAge: '3 days',
   automergeStrategy: 'squash',
   // A refresh of every locked version, direct and indirect. It can take a
@@ -80,7 +67,7 @@
     schedule: ['* * * * 1'],
     automerge: true,
     // Its updates have no publish date, and with one required Renovate
-    // would never open it (#115).
+    // would never open it.
     minimumReleaseAge: null,
   },
   packageRules: [
@@ -101,53 +88,10 @@
       groupName: 'GitHub Actions',
     },
     {
-      description: "typescript-eslint's strictTypeChecked preset can add findings in a minor release, so its updates come in a group of their own: a failing one does not hold back the other routine updates.",
-      matchPackageNames: ['typescript-eslint', '@typescript-eslint/**'],
-      groupName: 'typescript-eslint',
-    },
-    {
-      description: "A new Renovate release whose validator rejects this file fails make check-renovate; in a group of its own, that holds back no other routine update.",
+      description: "A new Renovate release whose validator rejects this file fails the check-renovate job; in a group of its own, that holds back no other routine update.",
       matchManagers: ['custom.regex'],
       matchPackageNames: ['renovate'],
       groupName: 'Renovate validator',
-    },
-    {
-      description: "TypeScript 7 waits (#182): it ships no compiler API, which svelte-check, typescript-eslint and openapi-typescript load (#183). Re-enable once TypeScript 7.1 is stable, typescript-eslint supports it outside its experimental mode, and the API generator works with it.",
-      matchPackageNames: ['typescript'],
-      matchUpdateTypes: ['major'],
-      enabled: false,
-    },
-    {
-      description: 'Node and its types move together: client/.node-version, which CI installs, and @types/node. The node base of the Dockerfile goes to the Image group below.',
-      matchPackageNames: ['node', '@types/node'],
-      groupName: 'Node',
-    },
-    {
-      description: 'A new Python release (.python-version, which development, CI and the Dockerfile install through uv) comes in a group of its own: the dependencies may not support it yet, and a failure would hold back the other routine updates. A minor one merges itself once CI Success passes.',
-      matchPackageNames: ['python'],
-      groupName: 'Python',
-    },
-    {
-      description: 'uv_build must stay inside [tool.uv] required-version in pyproject.toml, which Renovate does not update: move that range by hand in the same pull request.',
-      matchManagers: ['pep621'],
-      matchDepTypes: ['build-system.requires'],
-      // Its own group: in a shared one, its automerge: false would hold back
-      // every other routine update.
-      groupName: 'uv_build',
-      rangeStrategy: 'replace',
-      automerge: false,
-    },
-    {
-      description: "uv's image in the Dockerfile must stay inside [tool.uv] required-version in pyproject.toml too, or the image build fails: raise this bound by hand with that range. This image also decides the Python patch release and the SQLite the notebook runs on, which no manager reads.",
-      matchDatasources: ['docker'],
-      matchPackageNames: ['ghcr.io/astral-sh/uv'],
-      allowedVersions: '<0.15.0',
-    },
-    {
-      description: 'The images in the Dockerfile come in a group of their own and wait for a person. CI builds and checks the image on their pull request, because it changes the Dockerfile (docs/design/architecture.md, Image).',
-      matchManagers: ['dockerfile'],
-      groupName: 'Image',
-      automerge: false,
     },
   ],
 }
