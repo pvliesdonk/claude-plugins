@@ -24,8 +24,9 @@ of this repository):
   repository); a pull-request title that is not a conventional commit fails; a
   reference page without its frontmatter fails the checker; a merge commit on
   `main` whose pull request did not come from `integration/*` fails the
-  merge-method check; every path, label, command and skill that a copied skill
-  names exists; no fact slot is left unfilled.
+  merge-method check; no installed file names a script or test of the kit
+  that the install left out (here none is left out, and the line says so); no
+  fact slot is left unfilled.
 - The owner's list is given. Check: the report lists what only the owner can
   do: run the label commands `scripts/labels.py` prints; add the admin token
   the protection workflow needs and the token the hosted review needs; install

@@ -163,21 +163,8 @@ repository's rules like any other.
 | Pull-request title | `uv run python -m scripts.check_pr_title "Update things"` | exit 1 |
 | Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, with an error for that page only |
 | Merge method | merge a branch `feat/x` with `git merge --no-ff`; put a stub `gh` first on `PATH` that prints `[{"head":{"ref":"feat/x","repo":{"full_name":"o/r"}}}]`; then `REPO=o/r uv run python -m scripts.check_merge_method <commit before the merge> HEAD` | exit 1, "merge commit from `feat/x`" |
-| Names in the skills | look up the names in `.agents/skills/` that the list below defines | each resolves, apart from the few the manifest lists |
+| Left-out files | for each path under `scripts/` or `tests/` on the manifest's list that was left out or rebuilt elsewhere: `git grep -n -F '<path>'` | no output; where there is no such path, say so |
 | Fact slots | `git grep -n '@@FILL:'` | no output |
-
-These names are looked up, and nothing else:
-
-- a path that starts with a directory or file of the installed tree: it
-  exists;
-- a bare file name, such as `ci.yml`: a file of that name is somewhere in the
-  installed tree;
-- a word in backticks that the text calls a label on GitHub: it is in
-  `.github/labels.toml`;
-- a skill named without a plugin prefix: `.agents/skills/<name>/SKILL.md`
-  exists;
-- a command that runs one of the repository's own scripts: it starts, as the
-  next table shows.
 
 Start each script without real input, which shows that its command works:
 
@@ -240,9 +227,9 @@ End with a report that has these parts, in this order:
 2. **Added to existing files**: per file, each section or entry it gained.
 3. **Slots**: each slot and its value.
 4. **Proofs**: one line for each of the six guards, with the command and what
-   it gave; one line for the kit's tests; for a rebuild, one line per script
-   with the cases proven out of those listed; what the repository's own linter
-   says about the kit's scripts.
+   it gave; one line for the scripts' commands and one for the kit's tests;
+   for a rebuild, one line per script with the cases proven out of those
+   listed; what the repository's own linter says about the kit's scripts.
 5. **Not done**: anything skipped or not proven, with the reason.
 6. **The owner's list**.
 7. **Next**.

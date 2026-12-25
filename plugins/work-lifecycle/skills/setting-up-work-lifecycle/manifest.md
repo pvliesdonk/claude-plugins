@@ -133,11 +133,6 @@ Two things are created and not copied:
   Project instructions live in `AGENTS.md` (domain content between its `DOMAIN-START` / `DOMAIN-END` markers). This file is only the import; put content in `AGENTS.md`.
   ```
 
-Names that the lookup in `SKILL.md`, section 6, covers and an install does not
-create: `docs/superpowers/` and `docs/superpowers/specs/`, which the first
-spec creates; the examples `tests/x.py`, `tests/test_x.py`, `tests/fixtures/`
-and `fixture.md`; and `validate_okf.py`, of another plugin.
-
 ## The scripts and their tests
 
 The scripts need Python 3.14 or later, which `uv` provides from the copied
