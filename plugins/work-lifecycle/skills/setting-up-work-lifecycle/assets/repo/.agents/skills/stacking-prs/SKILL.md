@@ -54,7 +54,7 @@ When `main` moved, leave the stack as it is until every PR in it is settled (ste
 
 ### Recovery
 
-After a partial merge GitHub points the lowest open PR at `main` and rebases the rest itself. Check that PR's base and commits first, and use these commands only when it did not. From the top branch of the stack:
+After a partial merge GitHub points the lowest open PR at `main` and rebases the rest itself. Check that PR's base and commits first, and use these commands only when it did not. On an integration branch, `integration/<name>` stands for `main` in this section. From the top branch of the stack:
 
 ```bash
 git fetch origin

@@ -38,7 +38,7 @@ a feature, a bug or decay.
 
 - **Blocked is not a state.** GitHub's issue dependencies hold it. A `ready`
   issue can start when every blocker is closed, or is settled lower in the
-  same stack.
+  same stack, or merged into the integration branch the work belongs to.
 - **A major question that surfaces later takes `ready` off.** The agent writes
   the question on the issue and brings it to the owner.
 - **An issue only the owner can do**, such as a check on their own phone, says

@@ -30,7 +30,8 @@ Where this skill and `CONTRIBUTING.md` disagree, the file wins.
 ### 2. Check that the issue can start
 
 A feature, a bug or decay starts only from an issue labelled `ready` whose
-blockers are closed, or settled lower in the same stack. Without the label,
+blockers are closed, or settled lower in the same stack, or merged into the
+integration branch the work belongs to. Without the label,
 invoke the `refining` skill first. A research or refinement issue needs no
 label. The states: `docs/contribute/lifecycle.md`.
 
@@ -60,7 +61,8 @@ answered in this order, with different remedies:
   caller) counts as one file. A sixth file for one behaviour means the
   behaviour is bigger than one PR.
 - **Past either limit**, plan several PRs for the same issue, each
-  passing both tests: `Refs #N` on each, `Closes #N` on the last. Never
+  passing both tests: `Refs #N` on each, `Closes #N` on the last
+  (on an integration branch, on the final PR). Never
   ship the work of several issues in one PR.
 - **One PR at a time.** Start the next one only when the current one is
   settled (step 6). The `stacking-prs` skill runs a stack.

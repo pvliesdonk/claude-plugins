@@ -7,13 +7,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts.check_merge_method import merge_commits, problems
+from scripts.check_merge_method import merge_commits, problems, source_branch
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-# Medium: every test runs git in a repository of its own.
-pytestmark = pytest.mark.medium
 
 MESSAGE = "only an integration branch's final pull request is merged with a merge commit"
 
@@ -74,11 +71,13 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Repo:
     return repository
 
 
+@pytest.mark.medium
 def test_merge_commit_from_an_integration_branch_passes(repo: Repo) -> None:
     sha = repo.merge("integration/sessions")
     assert problems([sha], head_ref=lambda _: "integration/sessions") == []
 
 
+@pytest.mark.medium
 def test_merge_commit_from_another_branch_fails(repo: Repo) -> None:
     sha = repo.merge("feat/x")
     assert problems([sha], head_ref=lambda _: "feat/x") == [
@@ -86,6 +85,7 @@ def test_merge_commit_from_another_branch_fails(repo: Repo) -> None:
     ]
 
 
+@pytest.mark.medium
 def test_merge_commit_without_pull_request_fails(repo: Repo) -> None:
     sha = repo.merge("feat/x")
     assert problems([sha], head_ref=lambda _: None) == [
@@ -93,12 +93,14 @@ def test_merge_commit_without_pull_request_fails(repo: Repo) -> None:
     ]
 
 
+@pytest.mark.medium
 def test_squash_commits_are_not_listed(repo: Repo) -> None:
     before = repo.head()
     repo.commit("feat: one")
     assert merge_commits(before, repo.head()) == []
 
 
+@pytest.mark.medium
 def test_merges_inside_an_integration_branch_are_not_listed(repo: Repo) -> None:
     before = repo.head()
     repo.branch_with_merge_of_main("integration/sessions")  # main merged into it first
@@ -106,7 +108,29 @@ def test_merges_inside_an_integration_branch_are_not_listed(repo: Repo) -> None:
     assert merge_commits(before, repo.head()) == [final]
 
 
+@pytest.mark.medium
 def test_zero_before_checks_the_head_commit_only(repo: Repo) -> None:
     repo.merge("integration/earlier")
     sha = repo.merge("integration/sessions")
     assert merge_commits("0" * 40, sha) == [sha]
+
+
+@pytest.mark.small
+@pytest.mark.parametrize(
+    ("head_repo", "expected"),
+    [
+        pytest.param({"full_name": "o/r"}, "integration/x", id="this-repository"),
+        pytest.param({"full_name": "someone/r"}, "fork:integration/x", id="fork"),
+        pytest.param(None, "fork:integration/x", id="deleted-fork"),
+    ],
+)
+def test_a_branch_of_a_fork_is_not_an_integration_branch(
+    head_repo: dict[str, str] | None, expected: str
+) -> None:
+    pulls = [{"head": {"ref": "integration/x", "repo": head_repo}}]
+    assert source_branch(pulls, "o/r") == expected
+
+
+@pytest.mark.small
+def test_a_commit_without_pull_request_has_no_source_branch() -> None:
+    assert source_branch([], "o/r") is None

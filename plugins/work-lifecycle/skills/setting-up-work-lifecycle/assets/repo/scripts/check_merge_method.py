@@ -18,11 +18,13 @@ Usage, with ``REPO`` set to ``owner/name`` and ``gh`` signed in::
 """
 
 import argparse
+import json
 import os
 import re
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
+from typing import Any
 
 INTEGRATION_PREFIX = "integration/"
 RULE = "only an integration branch's final pull request is merged with a merge commit"
@@ -71,10 +73,28 @@ def problems(shas: Sequence[str], head_ref: Callable[[str], str | None]) -> list
     return found
 
 
+def source_branch(pulls: Sequence[dict[str, Any]], repo: str) -> str | None:
+    """The source branch of a commit's pull request, or ``None`` without one.
+
+    A fork can name a branch ``integration/x`` too, so a branch that is not in
+    ``repo`` is given as ``fork:<branch>``.
+
+    Args:
+        pulls: The pull requests GitHub's API lists for the commit.
+        repo: The repository the commit is in, as ``owner/name``.
+    """
+    if not pulls:
+        return None
+    head = pulls[0]["head"]
+    # GitHub gives null for the repository of a deleted fork.
+    if head["repo"] is None or head["repo"]["full_name"] != repo:
+        return f"fork:{head['ref']}"
+    return head["ref"]
+
+
 def _pull_request_head(repo: str, sha: str) -> str | None:
     """Look up the source branch of the pull request that brought in ``sha``."""
-    ref = _run("gh", "api", f"repos/{repo}/commits/{sha}/pulls", "--jq", ".[0].head.ref // empty")
-    return ref or None
+    return source_branch(json.loads(_run("gh", "api", f"repos/{repo}/commits/{sha}/pulls")), repo)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
