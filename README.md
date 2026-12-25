@@ -93,6 +93,12 @@ Set up a project's tests so they stay small, sized and honest, and write each te
 
 - **Source:** [`plugins/test-practice`](plugins/test-practice) — in this repository
 
+### work-lifecycle
+
+Install a worked lifecycle of work into a new repository: skills for roadmapping, refining, issues, pull requests, self-review, references and repository protection, with the documents, forms, scripts and rulesets they rely on.
+
+- **Source:** [`plugins/work-lifecycle`](plugins/work-lifecycle) — in this repository
+
 ### scholar-mcp
 
 Scholarly papers, patents, books, standards and PDF conversion
