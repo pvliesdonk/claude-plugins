@@ -1,0 +1,98 @@
+---
+description: "The states a milestone, an issue and a pull request go through, how each is recognised, and when an issue is ready to build."
+kind: reference
+---
+
+# The lifecycle of work
+
+This page says what the states are and how to recognise them. The skills say
+how to move work from one to the next.
+
+## Milestone
+
+A milestone is an epic. There is no separate epic object.
+
+| State | How it is recognised | Moves on when | Who | Skill |
+|---|---|---|---|---|
+| Charted | Its refinement issue is open | Its features cover the acceptance, and every major question that can be answered now has been | Agent, with the owner's answers | `refining` |
+| Refined | It is open, its refinement issue is closed, and no other one is open | Its acceptance is met | Owner closes it | `roadmapping`, "Revisiting" |
+| Closed | Closed on GitHub | | | |
+
+- Refining again opens a new refinement issue, which puts the milestone back
+  in Charted.
+- Feature issues filed early do not make a milestone refined.
+- A milestone that never had a refinement issue counts as Charted. The agent
+  that finds it files the missing issue.
+
+## Issue
+
+This covers every issue that changes the repository's behaviour or structure:
+a feature, a bug or decay.
+
+| State | How it is recognised | Moves on when | Who | Skill |
+|---|---|---|---|---|
+| Filed | Open, without the label `ready` | It meets the definition of ready | Agent labels it | `refining` |
+| Ready | Labelled `ready` | A pull request closes or refers to it | Agent | `shipping-prs` |
+| In progress | An open pull request closes or refers to it | The pull request that closes it merges | Owner merges | |
+| Done | Closed as completed | | | |
+
+- **Blocked is not a state.** GitHub's issue dependencies hold it. A `ready`
+  issue can start when every blocker is closed, or is settled lower in the
+  same stack.
+- **A major question that surfaces later takes `ready` off.** The agent writes
+  the question on the issue and brings it to the owner.
+- **An issue only the owner can do**, such as a check on their own phone, says
+  so in its body and never gets `ready`.
+- **Bugs and decay need no milestone.** They get one only when a milestone's
+  acceptance depends on them. The definition of ready is the same.
+
+## Research and refinement issues
+
+These are open, then closed. They never get `ready`, and can start as soon as
+nothing blocks them, also when their answer ships as a pull request. The
+`roadmapping` skill says when each is done.
+
+## Pull request
+
+| State | How it is recognised | Moves on when | Who | Skill |
+|---|---|---|---|---|
+| Draft | GitHub's draft | The agent has finished: self-reviewed, pushed, CI green, title and body complete | Agent marks it ready for review | `shipping-prs` |
+| In review | Not a draft | It is settled | Agent | `shipping-prs` |
+| Settled | Every finding of the hosted review is fixed or answered, and CI is green on the latest commit | The owner merges | Owner | |
+
+- **A stack is settled** when every pull request in it is settled and GitHub
+  lists them as one stack.
+- **A self-review that does not converge** leaves the pull request a draft, or
+  unopened. The agent hands the remaining findings to the owner, as the
+  `self-reviewing` skill says, and starts no pull request above it.
+- **When `main` moves, a settled pull request stays settled.** It is brought up
+  to date once, just before the owner merges: by the owner with GitHub's
+  "Rebase Stack" button, or by the agent when asked. A clean rebase needs
+  green CI and, when the agent pushes it, a new self-review record, but no
+  new hosted review.
+
+An issue is `ready`; a pull request is "ready for review". These are different
+things.
+
+## Definition of ready
+
+An issue is `ready` when:
+
+1. It holds one feature or problem, with an outcome someone can check.
+2. Every major question is answered, not only asked.
+3. The facts it relies on have been looked up.
+4. Smaller choices are listed as left to the implementer.
+5. Its blockers are recorded. They need not be closed.
+
+**A question is major** when its answer changes what a user sees or does, what
+is stored, the API, a trust boundary, or the scope. The exact threshold
+matters less than that someone thought about it; no refinement removes every
+risk.
+
+**The agent applies the label.** If it asked the owner anything, it first gets
+their confirmation that the understanding is shared. If no major question was
+open, it labels the issue and says so.
+
+**Depth follows distance.** An item far in the future is filed with its open
+questions and without `ready`. An item that is simple to finish now is
+finished now.
