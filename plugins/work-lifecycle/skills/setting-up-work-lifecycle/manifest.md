@@ -1,5 +1,9 @@
 # Manifest
 
+The scripts need Python 3.14 or later, which `uv` provides from the copied
+`.python-version`; the installer adds `.python-version` only where the
+repository has none, and otherwise reports a pin below 3.14 as a conflict.
+
 ## Fact slots
 
 A slot is written `@@FILL:<name>@@` in an asset and replaced as a whole. The

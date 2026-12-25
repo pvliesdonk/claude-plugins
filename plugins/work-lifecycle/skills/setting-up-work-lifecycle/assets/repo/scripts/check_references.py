@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 # /// script
+# requires-python = ">=3.14"
 # dependencies = ["markdown-it-py>=3,<5", "pyyaml>=6"]
 # ///
 """Check the reference pages, their frontmatter and markers, and the bundle that holds them.
