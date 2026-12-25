@@ -129,6 +129,17 @@
       "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/test-practice"
     },
     {
+      "name": "work-lifecycle",
+      "description": "Install a worked lifecycle of work into a new repository: skills for roadmapping, refining, issues, pull requests, self-review, references and repository protection, with the documents, forms, scripts and rulesets they rely on.",
+      "author": {
+        "name": "Peter van Liesdonk",
+        "email": "peter@liesdonk.nl"
+      },
+      "source": "./plugins/work-lifecycle",
+      "category": "development",
+      "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/work-lifecycle"
+    },
+    {
       "name": "scholar-mcp",
       "description": "Scholarly papers, patents, books, standards and PDF conversion",
       "homepage": "https://pvliesdonk.github.io/scholar-mcp/",

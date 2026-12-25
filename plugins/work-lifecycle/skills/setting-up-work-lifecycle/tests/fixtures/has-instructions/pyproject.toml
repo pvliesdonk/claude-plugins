@@ -1,0 +1,6 @@
+[project]
+name = "parcelweight"
+version = "0.3.0"
+description = "Work out the chargeable weight of a parcel."
+readme = "README.md"
+requires-python = ">=3.14"
