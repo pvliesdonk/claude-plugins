@@ -1,6 +1,6 @@
 # Design: the `work-lifecycle` plugin
 
-Date: 2026-12-25. Status: draft for the owner's approval; a builder's read-through and the owner's decision to include integration branches are folded in, and two questions are open ("Open questions for the owner").
+Date: 2026-12-25. Status: draft for the owner's approval; a builder's read-through and the owner's decision to include integration branches are folded in, and one question is open ("Open question for the owner").
 
 **[owner]** marks what the owner decided in the design discussion. Everything
 else is the agent's proposal; "Calls for the owner to check" lists the ones
@@ -232,7 +232,24 @@ An integration branch is the stack's trunk in place of `main`:
    onto. The final pull request then needs green CI and a self-review of
    what the children's reviews could not see: the conflict resolutions in
    that merge, semantic conflicts with `main`, and whether the parts fit.
-   The owner merges it.
+5. The owner merges the final pull request **with a merge commit, never a
+   squash** **[owner]**. A pull request for one issue is squashed to drop
+   its small fixes and review rounds, which leaves one commit on `main` per
+   clearly defined piece of work. Squashing an integration branch of forty
+   pull requests would throw exactly those commits away. The rules against
+   orphan pull requests, several issues in one pull request and oversized
+   pull requests exist so that each commit on `main` is such a piece; the
+   merge commit keeps them.
+
+The merge of `main` in step 4 stays, and costs one more commit on `main`.
+The owner raised the alternative of not requiring an integration branch to
+be up to date. A ruleset's up-to-date requirement is one switch for every
+pull request into the branch; it cannot tell an integration branch from an
+issue's pull request. The owner's bypass on a pull request could skip it,
+but that bypass skips every rule at once, the required checks included, and
+`main` would then receive a combination that no CI run has seen. The merge
+of `main` is what puts that combination through CI, and it records any
+conflict resolution where a reviewer can find it.
 
 What it adds to the kit:
 
@@ -243,7 +260,9 @@ What it adds to the kit:
 | `self-reviewing` | the paragraph on reviewing an `integration/<name>` to `main` pull request, and `origin/integration/*` in the base-ref fallback | markdown-vault-mcp's skill; whatshisname's port dropped it |
 | `stacking-prs` | the trunk of a stack may be an integration branch; when to choose one | new sentences |
 | `shipping-prs` | pick the base before opening; `Refs`, not `Closes`, on a non-default base | markdown-vault-mcp's `authoring-issues-prs`, step 7 |
-| `repository-protection`, `docs/contribute/repository-protection.md` | the `integration/**` ruleset | markdown-vault-mcp's |
+| `repository-protection`, `docs/contribute/repository-protection.md` | the `integration/**` ruleset; why `main` allows a merge commit | markdown-vault-mcp's |
+| `.github/rulesets/protect-main.json`, `.github/repository-settings.json` | merge commits allowed beside squash | changed values |
+| `CONTRIBUTING.md`, "Pull requests" | "Squash-merge issue and feature PRs; merge an integration branch's final PR with a merge commit." | markdown-vault-mcp's sentence |
 | `lifecycle.md` | "When `main` moves": with an integration branch, `main` is merged in once, before the final pull request merges | new sentence |
 
 The kit's workflows need no change for this: whatshisname's `ci.yml` and
@@ -373,18 +392,9 @@ with it, on a fresh subagent that may not ask questions:
 4. A request to "just install the PR skills". Tests the refusal of a partial
    install, with the reason.
 
-## Open questions for the owner
+## Open question for the owner
 
-1. **Is the final pull request of an integration branch squash-merged?**
-   Squash changes nothing in `main`'s rules or the repository's merge
-   settings, and `main` gets one commit for the whole integration branch,
-   where a stack merged straight onto `main` leaves one commit per pull
-   request. A merge commit keeps one commit per pull request, as
-   markdown-vault-mcp does for its changelog, but `main`'s ruleset and the
-   merge settings must then also allow merge commits, for every pull
-   request. Proposed: squash; a repository whose release tooling reads the
-   commits changes it, as markdown-vault-mcp did.
-2. **Do Renovate and CodeQL come along with `repository-protection`?**
+1. **Do Renovate and CodeQL come along with `repository-protection`?**
    `protect-main.json` holds a CodeQL rule, and
    `docs/contribute/repository-protection.md` explains zero approvals,
    up-to-date branches and auto-merge through Renovate. With both left out,
@@ -396,7 +406,7 @@ with it, on a fresh subagent that may not ask questions:
 ## Calls for the owner to check
 
 1. **Hygiene is out** (sign-off, SPDX, OpenSSF, the security and conduct
-   files; Renovate and CodeQL pending question 2). The scope named was
+   files; Renovate and CodeQL pending the open question). The scope named was
    roadmapping, pull requests, issues, references and refinement.
 2. **`repository-protection` and the hosted review workflow are in**, read
    from "All core". Both need a token only the owner can add.
@@ -416,6 +426,12 @@ with it, on a fresh subagent that may not ask questions:
 10. **The integration ruleset keeps markdown-vault-mcp's admin bypass**, so
     whoever holds the owner's credentials can push to `integration/**`
     directly. The page limits that to the merge of `main`.
+11. **`main` is merged into the integration branch before the final merge**,
+    rather than the up-to-date rule being lifted or bypassed for it.
+12. **Nothing enforces which merge method a pull request gets.** Once `main`
+    allows both, the merge button offers a merge commit on every pull
+    request; the rule that only an integration branch's final pull request
+    gets one is text, kept by the owner, who does every merge.
 
 ## Left to the builder
 
