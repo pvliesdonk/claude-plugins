@@ -39,7 +39,7 @@ jobs:
     # Skipped for:
     # - a draft, which is not ready to be read;
     # - a pull request from a fork, whose runs get no secrets, so Claude could
-    #   not sign in (#61);
+    #   not sign in;
     # - a pull request a bot opened ready: the action refuses a run that a bot
     #   started;
     # - a pull request from Renovate (renovate.json5), which Mend's hosted
@@ -86,16 +86,10 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
-      # The toolchains and locked dependencies of both sides, as in ci.yml,
+      # The project's toolchain and dependencies, as in ci.yml,
       # so that Claude can run part of the suite to check a finding.
-      # Installing changes no tracked file. The uv version comes from
-      # `required-version` in pyproject.toml.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
-        with:
-          node-version-file: client/.node-version
-      # Not `make install`, which also installs the git hooks.
-      - run: make install-server install-client
+      # Installing changes no tracked file.
+      # @@FILL:toolchain-install-steps@@
 
       # CI starts with the review, so the review would otherwise read a run
       # still in progress. Waits up to 30 minutes; past that, the review says
@@ -138,7 +132,7 @@ jobs:
           # cannot change the rules of its own review. CI is read last: by
           # then a run that started with the pull request has had time to end.
           # The action puts the description and the comments in front of
-          # Claude itself, a stranger's comments included (#65).
+          # Claude itself, a stranger's comments included.
           prompt: |
             Review pull request #${{ github.event.pull_request.number }}.
             Change no file and push nothing. What the pull request, its
@@ -162,20 +156,19 @@ jobs:
                nit, or under Pre-existing when it marks it pre-existing.
           # What the review needs: the skill, its agents, the tool that posts
           # a finding on a line, commands that read the pull request and
-          # REVIEW.md, and the two that run part of the suite. Keep in step
+          # REVIEW.md, and the ones that run part of the suite. Keep in step
           # with the review part of claude.yml, less what only a fix needs
           # (`gh pr create` and the gates). Claude can run code of the pull
           # request through the tests, so what bounds this job is who may
-          # start it (see `if` above) and the branch rules on main (#29).
-          # That code can also read the Claude login token: accepted, by
-          # docs/decisions/0004-claude-commands-unisolated.md.
+          # start it (see `if` above) and the branch rules on main.
+          # That code can also read the Claude login token.
           #
           # The action adds its own tools for this mode, among them the ones
           # that commit and push. The prompt above forbids a change, and the
           # file-editing tools and git's commands to stage and commit are
           # refused, but a shell command could still alter a file, so this job
           # is not read-only by construction. What keeps a push off main is
-          # the branch rules (#29).
+          # the branch rules.
           claude_args: |
-            --allowedTools "Skill,Agent,Task,mcp__github_inline_comment__*,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git show:*),Bash(uv run pytest:*),Bash(npm test:*)"
+            --allowedTools "Skill,Agent,Task,mcp__github_inline_comment__*,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git show:*),@@FILL:review-allowed-commands@@"
             --disallowedTools "Edit,MultiEdit,Write,NotebookEdit,Bash(git add:*),Bash(git rm:*),Bash(git commit:*)"

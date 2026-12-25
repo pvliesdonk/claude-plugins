@@ -96,7 +96,7 @@ def test_markers_in_code_and_comments_are_not_read(body: str) -> None:
     ],
 )
 def test_a_marker_split_by_markup_is_not_read(body: str) -> None:
-    # A limit, not a goal: #104 would read these.
+    # A limit, not a goal.
     assert problems(body) == []
 
 
@@ -132,7 +132,6 @@ def test_a_marker_beside_code_is_read(body: str) -> None:
         "tests/test_a.py::TestA::test_a",  # in a class
         "src/test_a.py::test_a",  # not under tests/
         "tests/test_a.py",  # no test named
-        "client/src/a.test.ts::adds",  # a client test, #98
     ],
 )
 def test_a_pin_that_names_no_pytest_function_is_a_finding(pin: str) -> None:

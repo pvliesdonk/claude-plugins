@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Peter van Liesdonk
 # SPDX-License-Identifier: MIT
 
-# CodeQL's security queries over the server (Python), the client
-# (JavaScript and TypeScript) and the workflows (GitHub Actions). Findings
+# CodeQL's security queries over the project's code
+# and the workflows (GitHub Actions). Findings
 # go to the repository's code scanning; the run itself fails only when the
 # analysis breaks.
 name: CodeQL
@@ -36,8 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # None of the three needs a build: CodeQL reads the source.
-        language: [python, javascript-typescript, actions]
+        # None needs a build: CodeQL reads the source.
+        language: ["@@FILL:codeql-languages@@", actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
