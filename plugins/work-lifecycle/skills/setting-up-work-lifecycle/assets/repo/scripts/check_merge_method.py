@@ -23,8 +23,10 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 INTEGRATION_PREFIX = "integration/"
 RULE = "only an integration branch's final pull request is merged with a merge commit"
@@ -89,7 +91,8 @@ def source_branch(pulls: Sequence[dict[str, Any]], repo: str) -> str | None:
     # GitHub gives null for the repository of a deleted fork.
     if head["repo"] is None or head["repo"]["full_name"] != repo:
         return f"fork:{head['ref']}"
-    return head["ref"]
+    ref: str = head["ref"]
+    return ref
 
 
 def _pull_request_head(repo: str, sha: str) -> str | None:
