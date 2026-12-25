@@ -34,10 +34,7 @@ body:
         Pick "Not sure" rather than guess.
       multiple: true
       options:
-        - HTTP API (routes, request and response shapes)
-        - User interface (screens, texts, flows)
-        - Deployment and configuration (image, environment variables, settings)
-        - Stored data (what is kept, and in what format)
+        - "@@FILL:compatibility-surfaces@@"
         - None (internal only)
         - Not sure
     validations:

@@ -27,7 +27,7 @@
     'github-actions',
     // RENOVATE_VERSION in ci.yml (customManagers below).
     'custom.regex',
-    @@FILL:renovate-managers@@
+    // @@FILL:renovate-managers@@
   ],
   customManagers: [
     {

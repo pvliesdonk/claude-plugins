@@ -31,7 +31,7 @@ jobs:
     # A run starts only when both the person who writes the mention and the
     # person who opened the issue or pull request are owner, member or
     # collaborator; the opener may also be an installed app, such as Claude
-    # itself. This is a public repository, and the run can edit, run the
+    # itself. The repository may be public, and the run can edit, run the
     # tests and push, so a stranger must not be able to start it or to open
     # the thread it works in. A stranger's comment inside such a thread is
     # still read. The action checks the writer and the mention again,
