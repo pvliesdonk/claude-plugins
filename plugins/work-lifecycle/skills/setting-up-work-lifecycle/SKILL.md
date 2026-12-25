@@ -20,14 +20,11 @@ These hold in every step:
 
 - Copy skill files; never write, summarise, shorten or reword their text, in
   the files or in the report. Two installs then have the same skills.
-- Leave every line of a file the owner already has as it is and where it is.
-  Only the dependency list, the lock file and the pytest settings may have
-  lines rewritten, for the entries this page and [manifest.md](manifest.md)
-  name, because the dependency manager lays them out again. No dependency or
-  setting there is lost or changes its value; a list only gains items.
+- Keep what a file of the owner's already holds, as the check at the end of
+  section 3 tests it.
 - Leave the project's choices to the project. Add no test framework, linter,
-  type checker, CI job or dependency except those this page or the manifest
-  names.
+  type checker, CI job or dependency except those this page or
+  [manifest.md](manifest.md) names.
 - Stay with the install: do not review or change the project's own code,
   chart a roadmap, file an issue or open a pull request for its work.
 
@@ -55,13 +52,14 @@ Before the first file is written or branch is made, post a message with three
 lists:
 
 1. **Created**: the files of [manifest.md](manifest.md) that do not exist yet,
-   the symlinks, and what the scripts will run on (`uv`, the project's
-   Python, or a rebuild).
+   the symlinks, and what the scripts will run on (`uv`, or a rebuild).
 2. **Added to**: each existing file, and the sections or entries it gains,
    dependency and configuration files included.
 3. **Conflicts**: ask the owner how to settle each.
-   - an existing line that would have to change, apart from the dependency,
-     lock and pytest entries above;
+   - an addition that would fail the check at the end of section 3;
+   - a Python repository whose owner rules out `uv`: the kit's scripts,
+     workflows and hook command run through it there. The owner accepts `uv`
+     as a development tool or asks for the rebuild;
    - a CI workflow that is not named `CI`;
    - an active hook runner other than lefthook, or a git hook or
      `core.hooksPath` that `lefthook install` would displace or stop at;
@@ -98,16 +96,16 @@ the session was given one.
   - Where the owner has a section with the same heading, put the kit's lines
     at the end of that section.
   - In YAML, TOML and JSON, put each entry under the existing key it belongs
-    to, as the kit's hooks in an existing `lefthook.yml`. A key that already
-    has another value is a conflict.
+    to, as the kit's hooks in an existing `lefthook.yml`.
   - Never retitle, reorder, merge or reformat what is there, and never put a
     kit command in place of the owner's.
-- Check: `git diff --numstat <commit the branch started from>` shows 0 deleted
-  lines for every file that existed; restore any line it counts. For the
-  files that hold the dependency list, the lock and the pytest settings,
-  compare the parsed values with that commit instead: each earlier dependency,
-  locked version and setting is still there with its value, and the deleted
-  lines lie in those entries only.
+- Check every file that existed against the commit the branch started from,
+  and restore what is missing:
+  - Markdown and other plain text: `git diff --numstat <commit>` shows 0
+    deleted lines.
+  - YAML, TOML, JSON and lock files: compare the parsed content, since adding
+    an entry can rewrite the line before it. Every key and value that was
+    there is still there with the same value, and lists only gain items.
 
 ## 4. Fill the fact slots
 
@@ -121,21 +119,15 @@ Each `@@FILL:<name>@@` is a fact about this repository.
 
 ## 5. Wire the enforcement
 
-- **Scripts.** Which case holds depends on Python and on the owner:
-  - Python in the repository, or an owner who has accepted `uv`: keep them as
-    copied and run them through `uv`.
-  - Python in the repository, and an owner who rules out `uv`: run them with
-    the project's own Python, 3.14 or later, and add the two dependencies in
-    the header of `check_references.py` to the development dependencies. Every
-    installed command line that names `uv` names that Python instead. An older
-    Python is a conflict.
-  - No Python, and an owner who has not accepted `uv`, or cannot answer:
-    rebuild each in the repository's toolchain by
-    [other-toolchains.md](other-toolchains.md). Then every installed place
-    that names a script names the rebuilt one, and the lines that show the
-    form of a pin follow the rebuilt checker.
-
-  Beyond these, and a path replaced in section 3, no line of a skill changes.
+- **Scripts.** With Python in the repository, or an owner who has accepted
+  `uv`, keep them as copied and run them through `uv`. Without Python, when
+  the owner has not accepted `uv` or cannot answer, rebuild each in the
+  repository's toolchain by [other-toolchains.md](other-toolchains.md). A
+  Python repository whose owner asked for the rebuild is treated as one
+  without Python from here on. After a rebuild, every installed place that
+  names a script names the rebuilt one, and the lines that show the form of a
+  pin follow the rebuilt checker. Beyond these, and a path replaced in
+  section 3, no line of a skill changes.
 - **The kit's tests.** The manifest, "The scripts and their tests", says when
   they are installed and what pytest needs to run them.
 - **Hooks.** The runner is lefthook, in every language. It must be findable
@@ -158,7 +150,7 @@ own rules for messages.
 A guard you have not seen refuse something is not installed. Work in a
 throwaway clone in a scratch directory, with its `origin` set to a new bare
 repository there, so that nothing reaches GitHub or stays in the owner's tree.
-Name the command as installed where section 5 changed it.
+Name the rebuilt command where a script was rebuilt.
 
 | Guard | Do | Must happen |
 |---|---|---|

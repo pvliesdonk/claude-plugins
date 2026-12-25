@@ -42,9 +42,9 @@ procedure around it went wrong:
   hook or script came along to enforce what the skills say.
 
 So the skill holds the procedure: audit, present before writing, copy
-unchanged, add to the owner's files without changing a line, prove each guard
-by seeing it refuse, and decline a partial install with the reason. The
-scenarios and their recorded runs are in
+unchanged, add to the owner's files without losing anything in them, prove
+each guard by seeing it refuse, and decline a partial install with the reason.
+The scenarios and their recorded runs are in
 `skills/setting-up-work-lifecycle/tests/`.
 
 ## What it installs

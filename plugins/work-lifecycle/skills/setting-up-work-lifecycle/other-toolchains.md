@@ -1,6 +1,7 @@
 # Rebuilding the scripts in another toolchain
 
-For a repository that has no Python and whose owner has not accepted `uv`.
+For a repository that has no Python and whose owner has not accepted `uv`, and
+for a Python repository whose owner rules out `uv` and asks for the rebuild.
 Rebuild all six scripts in the repository's own toolchain. Each section says
 what one script reads, checks, prints and exits with, where the kit names it,
 and the cases that prove a rebuilt version.

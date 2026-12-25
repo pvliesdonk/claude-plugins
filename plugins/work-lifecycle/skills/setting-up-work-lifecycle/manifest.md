@@ -206,8 +206,8 @@ slot stands in a Markdown file.
 | `renovate-managers` | `renovate.json5`, `enabledManagers` | the project's package managers, each a quoted item of the list, beside `github-actions` and `custom.regex`; the installer replaces the comment line that holds the slot with these items, or removes it when there are none |
 | (no marker) | `REVIEW.md` | the review rules the owner has written down as such, under a heading `## Project rules` at the end of the `DOMAIN-REVIEW` block; without any, `none yet` under that heading. Do not derive rules from other files |
 
-The `hooks-install` slot holds the command only; `SKILL.md`, section 5, says
-where lefthook itself comes from.
+The `hooks-install` slot holds the command only; `SKILL.md`, sections 5 and
+7, says where lefthook itself comes from.
 
 Where a gate slot is `none yet`, end the numbered list of the Gates section
 with these two items, so that the section names the gates that do exist:
