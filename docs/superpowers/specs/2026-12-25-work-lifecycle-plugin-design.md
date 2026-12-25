@@ -1,6 +1,6 @@
 # Design: the `work-lifecycle` plugin
 
-Date: 2026-12-25. Status: draft for the owner's approval; a builder's read-through and the owner's decision to include integration branches are folded in, and one question is open ("Open question for the owner").
+Date: 2026-12-25. Status: draft for the owner's approval; a builder's read-through and the owner's decision to include integration branches and the owner's answers to its questions are folded in.
 
 **[owner]** marks what the owner decided in the design discussion. Everything
 else is the agent's proposal; "Calls for the owner to check" lists the ones
@@ -48,8 +48,10 @@ description without reading the originals"
 - Migrating an existing repository's tracker (its milestones, labels and open
   issues) to this model.
 - Repository hygiene that is not part of the lifecycle of work: sign-off
-  (DCO), SPDX headers and REUSE, the OpenSSF criteria map, Renovate, CodeQL
-  and Scorecard, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`.
+  (DCO), SPDX headers and REUSE, the OpenSSF criteria map, Scorecard,
+  `SECURITY.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`. Renovate and CodeQL
+  are the exception: they come along **[owner]**, because the protection
+  rules are built on them.
 - `writing-tests` and `changing-the-api` **[owner]**. The first is specific
   to whatshisname's stack and the `test-practice` plugin holds the general
   one; the second is whatshisname's alone.
@@ -148,7 +150,7 @@ Nine skills, to `.agents/skills/` with a relative symlink each in
 | `stacking-prs` | `docs/design/reference/github-stacks.md` |
 | `self-reviewing` | `REVIEW.md`; `scripts/check_self_review.py`; the pre-push hook (`lefthook.yml` entry, `.lefthook/pre-push/self-review.sh`) |
 | `researching-references` (with `reference-template.md`) | `scripts/check_references.py`; `docs/design/reference/index.md` and `log.md`, listing the reference pages the kit brings; its CI job |
-| `repository-protection` | `.github/rulesets/protect-main.json`; `.github/repository-settings.json`; `.github/workflows/protection.yml`; `scripts/check_protection.py`; `docs/contribute/repository-protection.md`; `docs/design/reference/github-rulesets.md` |
+| `repository-protection` | `.github/rulesets/protect-main.json`; `.github/repository-settings.json`; `.github/workflows/protection.yml`; `scripts/check_protection.py`; `docs/contribute/repository-protection.md`; `docs/design/reference/github-rulesets.md`; **CodeQL**: `.github/workflows/codeql.yml`, whose results the ruleset requires; **Renovate**: `renovate.json5`, its validation gate and `docs/design/reference/renovate.md`, through which the protection page explains zero approvals, up-to-date branches and auto-merge |
 
 Shared by several of them:
 
@@ -305,6 +307,9 @@ never into a skill:
   fixes".
 - `REVIEW.md`: the project's own rules inside its `DOMAIN-REVIEW` block.
 - `.github/rulesets/protect-main.json`: the required check names.
+- `.github/workflows/codeql.yml`: the languages to analyse.
+- `renovate.json5`: the package managers and any rule tied to the project's
+  own dependencies.
 - `claude-code-review.yml` and `claude.yml`: the steps that install the
   project's toolchain, and the project commands in `--allowedTools`.
 
@@ -373,7 +378,7 @@ language.
 7. **Give the owner their list.** What only the owner can do: run the label
    commands `scripts/labels.py` prints; add the admin token the protection
    workflow needs and the token the hosted review needs; install the Claude
-   GitHub App; apply protection the first time.
+   GitHub App and the Renovate app; apply protection the first time.
 8. **Hand over.** The install ends as commits on its branch. The skill
    itself does not push or open a pull request; whether that happens follows
    the owner's or the session's instructions. The next step is the installed
@@ -410,21 +415,10 @@ with it, on a fresh subagent that may not ask questions:
 4. A request to "just install the PR skills". Tests the refusal of a partial
    install, with the reason.
 
-## Open question for the owner
-
-1. **Do Renovate and CodeQL come along with `repository-protection`?**
-   `protect-main.json` holds a CodeQL rule, and
-   `docs/contribute/repository-protection.md` explains zero approvals,
-   up-to-date branches and auto-merge through Renovate. With both left out,
-   the rule goes and that page's reasoning is rewritten, which is not a
-   lift. Proposed: both come along (`codeql.yml` with its languages as a
-   fact slot, `renovate.json5`, `docs/design/reference/renovate.md`), and
-   the rest of hygiene stays out.
-
 ## Calls for the owner to check
 
-1. **Hygiene is out** (sign-off, SPDX, OpenSSF, the security and conduct
-   files; Renovate and CodeQL pending the open question). The scope named was
+1. **Hygiene is out** (sign-off, SPDX, OpenSSF, Scorecard, the security and
+   conduct files), Renovate and CodeQL excepted. The scope named was
    roadmapping, pull requests, issues, references and refinement.
 2. **`repository-protection` and the hosted review workflow are in**, read
    from "All core". Both need a token only the owner can add.
