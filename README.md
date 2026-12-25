@@ -81,12 +81,6 @@ Decide what to show, how much, and in what form when presenting data, ontologies
 
 - **Source:** [`plugins/representing-information`](plugins/representing-information) — in this repository
 
-### roadmapping
-
-Chart, refine and revisit multi-epic technical roadmaps at a declared resolution, holding the line against false precision about work nobody has scoped yet.
-
-- **Source:** [`plugins/roadmapping`](plugins/roadmapping) — in this repository
-
 ### test-practice
 
 Set up a project's tests so they stay small, sized and honest, and write each test at the right level, size and double, with the sourced practice behind every rule. Mostly Python and pytest; the rules hold for any language.

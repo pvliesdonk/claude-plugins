@@ -107,17 +107,6 @@
       "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/representing-information"
     },
     {
-      "name": "roadmapping",
-      "description": "Chart, refine and revisit multi-epic technical roadmaps at a declared resolution, holding the line against false precision about work nobody has scoped yet.",
-      "author": {
-        "name": "Peter van Liesdonk",
-        "email": "peter@liesdonk.nl"
-      },
-      "source": "./plugins/roadmapping",
-      "category": "development",
-      "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/roadmapping"
-    },
-    {
       "name": "test-practice",
       "description": "Set up a project's tests so they stay small, sized and honest, and write each test at the right level, size and double, with the sourced practice behind every rule. Mostly Python and pytest; the rules hold for any language.",
       "author": {

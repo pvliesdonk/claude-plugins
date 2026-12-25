@@ -70,8 +70,9 @@ Load-bearing distinctions it holds:
 - **Establish what a milestone means here before touching one.** Under the
   release-payload convention it is a shipping commitment, often gating "safe to
   cut a release", and absence of one is the backlog. Under the epic convention
-  (`roadmapping`) it is a body of intent being refined, and stripping it as
-  speculative destroys the roadmap. The skill names both and refuses to guess.
+  (the `roadmapping` skill that `work-lifecycle` installs) it is a body of
+  intent being refined, and stripping it as speculative destroys the roadmap.
+  The skill names both and refuses to guess.
 - **Close on a reason, never on age.** Staleness is a signal to look.
 - **Renaming preserves assignments; deleting strips the label off closed
   issues too.** Retire in place instead.
