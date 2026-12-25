@@ -146,10 +146,10 @@ and every rule selected except `COM812`, `D203` and `D213`, and in `tests/`
 also `S101`, `PLR2004` and `D103`, with `CPY001` set to the two SPDX header
 lines, for Python 3.14, under `mypy --strict`; the kit ships none of that
 configuration. Where a linter, formatter or type checker of the repository
-covers `scripts/` and `tests/`, run it on the kit's files before presenting;
-findings are a conflict, which the owner settles by excluding the kit's files
-from that gate or accepting them. Keep the scripts as they are, `noqa`
-comments included.
+covers `scripts/` and `tests/`, run it on a copy of the kit's files in a
+scratch clone of the repository, before presenting; findings are a conflict,
+which the owner settles by excluding the kit's files from that gate or accepting
+them. Keep the scripts as they are, `noqa` comments included.
 
 Which case holds for the kit's tests depends on what the repository's own
 test command runs:
