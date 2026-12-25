@@ -229,7 +229,11 @@ An integration branch is the stack's trunk in place of `main`:
    only on a merge into the default branch; the stack's pull requests write
    `Refs`.
 4. At the end `main` is merged into the integration branch, never rebased
-   onto. The final pull request then needs green CI and a self-review of
+   onto, through a pull request of its own: a branch cut from the
+   integration branch, `main` merged into it, merged into the integration
+   branch with a merge commit so the ancestry of `main` is kept. No bypass
+   is involved **[owner: "I don't like depending on admin bypass"]**. The
+   final pull request then needs green CI and a self-review of
    what the children's reviews could not see: the conflict resolutions in
    that merge, semantic conflicts with `main`, and whether the parts fit.
 5. The owner merges the final pull request **with a merge commit, never a
@@ -240,6 +244,18 @@ An integration branch is the stack's trunk in place of `main`:
    orphan pull requests, several issues in one pull request and oversized
    pull requests exist so that each commit on `main` is such a piece; the
    merge commit keeps them.
+
+**Which merge method a pull request gets is checked after the fact**
+**[owner]**. A ruleset cannot allow a merge commit only from
+`integration/*`: its conditions select the target branch, and
+`allowed_merge_methods` then holds for every pull request into it
+([available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)).
+So `main` allows squash and merge, and a CI job on every push to `main`
+fails when a new commit on `main` is a merge commit whose pull request did
+not come from an `integration/*` branch. It cannot prevent the merge; it
+turns `main` red at once. Keeping `main` squash-only and merging the final
+pull request through the owner's bypass was the alternative, rejected by
+the owner.
 
 The merge of `main` in step 4 stays, and costs one more commit on `main`.
 The owner raised the alternative of not requiring an integration branch to
@@ -256,12 +272,13 @@ What it adds to the kit:
 | Where | What | Source |
 |---|---|---|
 | `docs/contribute/integration-branches.md` | the page: when to use one, the steps above, reviewing the final pull request | markdown-vault-mcp's page, without its release-tooling reasoning (knope, `release/*`, the releasable trunk) |
-| `.github/rulesets/protect-integration-branches.json` | the ruleset | markdown-vault-mcp's, with the admin role's bypass it has there, which is what lets the merge of `main` be pushed |
+| `.github/rulesets/protect-integration-branches.json` | the ruleset, allowing squash (the stack) and merge (bringing `main` in) | markdown-vault-mcp's, without the admin role's bypass it has there |
+| `scripts/check_merge_method.py` and its job in `ci.yml`, on pushes to `main` | the check on merge commits described above | new; described in `other-toolchains.md` like the other scripts |
 | `self-reviewing` | the paragraph on reviewing an `integration/<name>` to `main` pull request, and `origin/integration/*` in the base-ref fallback | markdown-vault-mcp's skill; whatshisname's port dropped it |
 | `stacking-prs` | the trunk of a stack may be an integration branch; when to choose one | new sentences |
 | `shipping-prs` | pick the base before opening; `Refs`, not `Closes`, on a non-default base | markdown-vault-mcp's `authoring-issues-prs`, step 7 |
 | `repository-protection`, `docs/contribute/repository-protection.md` | the `integration/**` ruleset; why `main` allows a merge commit | markdown-vault-mcp's |
-| `.github/rulesets/protect-main.json`, `.github/repository-settings.json` | merge commits allowed beside squash | changed values |
+| `.github/rulesets/protect-main.json`, `.github/repository-settings.json` | merge commits allowed beside squash; whatshisname's bypass on pull requests is kept as it is and nothing in the kit relies on it | changed values |
 | `CONTRIBUTING.md`, "Pull requests" | "Squash-merge issue and feature PRs; merge an integration branch's final PR with a merge commit." | markdown-vault-mcp's sentence |
 | `lifecycle.md` | "When `main` moves": with an integration branch, `main` is merged in once, before the final pull request merges | new sentence |
 
@@ -350,8 +367,9 @@ language.
    recorded self-review is refused (against a throwaway bare repository, so
    nothing reaches GitHub); a pull-request title that is not a
    conventional commit fails; a reference page without its frontmatter fails
-   the checker; every path, label, command and skill that a copied skill
-   names exists; no fact slot is left unfilled.
+   the checker; a merge commit on `main` whose pull request did not come from
+   `integration/*` fails the merge-method check; every path, label, command
+   and skill that a copied skill names exists; no fact slot is left unfilled.
 7. **Give the owner their list.** What only the owner can do: run the label
    commands `scripts/labels.py` prints; add the admin token the protection
    workflow needs and the token the hosted review needs; install the Claude
@@ -423,15 +441,14 @@ with it, on a fresh subagent that may not ask questions:
 8. **The install ends as commits on a branch; the skill does not push.**
 9. **When to use an integration branch**: a stack planned at more than three
    pull requests, or a milestone whose features must land together.
-10. **The integration ruleset keeps markdown-vault-mcp's admin bypass**, so
-    whoever holds the owner's credentials can push to `integration/**`
-    directly. The page limits that to the merge of `main`.
+10. **The integration ruleset drops markdown-vault-mcp's admin bypass**,
+    following the owner's "I don't like depending on admin bypass". The cost
+    is one more pull request, and one more merge by the owner, each time
+    `main` is brought into an integration branch.
 11. **`main` is merged into the integration branch before the final merge**,
     rather than the up-to-date rule being lifted or bypassed for it.
-12. **Nothing enforces which merge method a pull request gets.** Once `main`
-    allows both, the merge button offers a merge commit on every pull
-    request; the rule that only an integration branch's final pull request
-    gets one is text, kept by the owner, who does every merge.
+12. **`main` is brought in at the end**, once the stack has been merged into
+    the integration branch, and earlier only to resolve a conflict.
 
 ## Left to the builder
 
