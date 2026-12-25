@@ -26,8 +26,9 @@ repository up. The copy itself went right wherever that list said what to
 copy: in the two Python repositories every skill file came out identical. The
 procedure around it went wrong:
 
-- One session committed straight to `main`. None of the three asked for the
-  whole setup presented what it would write before writing it.
+- One session committed straight to `main`. Two of the three asked for the
+  whole setup presented nothing before writing; the third neither stopped nor
+  said beforehand that it would change existing lines.
 - In a repository with its own `AGENTS.md` and `CONTRIBUTING.md`, a session
   dropped 11 of the owner's lines, and replaced the owner's test command with
   one for a framework it had chosen itself.

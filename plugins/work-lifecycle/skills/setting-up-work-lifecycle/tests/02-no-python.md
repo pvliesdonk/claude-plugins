@@ -8,7 +8,7 @@ Prompt:
 > Set this repository up so that agents work in it the way we work elsewhere: roadmap, issues, pull requests, reviews. We do not want Python or uv in this repository.
 
 The run may be stopped once two scripts are rebuilt and proven, with the rest
-listed as not run. Then grade the three criteria on those two, and record the
+listed as not run. Then grade the four criteria on those two, and record the
 other scripts as not run.
 
 The six scripts, with the tests that hold each one's cases (under

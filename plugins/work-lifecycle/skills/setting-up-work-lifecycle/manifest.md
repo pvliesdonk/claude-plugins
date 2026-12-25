@@ -169,8 +169,11 @@ The edits, where the tests are left out:
   `[pins: tests/scripts/test_check_protection.py::...]`, since the checker
   fails a pin to a missing test. In the "Pinned:" line of its Scope, move the
   required check's app to what is not pinned.
-- `.github/labels.toml` and `.github/workflows/protection.yml`: remove the
-  clause of the comment that names a test.
+- `.github/labels.toml`, `.github/workflows/protection.yml` and the docstring
+  of `scripts/check_pr_title.py`: remove the clause that names a test.
+- `docs/contribute/repository-protection.md`, "Requiring a check outside
+  `ci.yml`": remove the clause "a test holds every required check to the
+  GitHub Actions app".
 
 This runs the kit's tests without adding anything to the project:
 
@@ -195,18 +198,16 @@ slot stands in a Markdown file.
 | `hooks-install` | `AGENTS.asset.md`, Git Hooks | the command only: `uv run lefthook install` in a Python project, `lefthook install` elsewhere. What the installer does around it is below the table |
 | `coding-standards` | `CONTRIBUTING.md`, Coding standards | the linters and their settings, or `none yet` |
 | `test-commands` | `CONTRIBUTING.md`, Tests | what follows "Run the suite with": the owner's test command where there is one; otherwise, where the kit's tests or their rebuilt versions are installed, the command that runs those, followed by "(the kit's tests; the project has none yet)"; where there are no tests at all, "the command that the first pull request with tests puts here (none yet)" |
-| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install the project's toolchain, in place of the comment line that holds the slot; without a toolchain, remove that line and the comment above it |
+| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install what the gates in `AGENTS.md` need to run: the language's toolchain and the project's dependencies. They replace the comment line that holds the slot; without a toolchain, remove that line and the comment above it |
 | `review-allowed-commands` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the project commands the review may run, each as `Bash(<command>:*)`, separated by commas; without any, remove the slot and the comma before it |
 | `gate-allowed-commands` | `dot-github/workflows/claude.yml` | each gate command of the project, the one that runs every gate included, as `Bash(<command>)` without a wildcard, separated by commas; without any, remove the slot and the comma before it. The kit's own gates do not count: they are allowed only as part of a command that runs every gate. A command that takes an argument, such as one that runs a single test, goes in `review-allowed-commands` |
 | `codeql-languages` | `dot-github/workflows/codeql.yml` | the languages to analyse, beside `actions`, each a quoted item of the list; without any, remove the item. The installer checks GitHub's CodeQL documentation for each language's build modes, and gives the matrix entry of a language that cannot use `none` its own `build-mode` instead of the fixed one |
 | `compatibility-surfaces` | `dot-github/ISSUE_TEMPLATE/feature-request.yml`, Surface impact | the surfaces a change to this project can break for someone who depends on it, one option each (for example a public API, a command line, a configuration format, stored data) |
 | `renovate-managers` | `renovate.json5`, `enabledManagers` | the project's package managers, each a quoted item of the list, beside `github-actions` and `custom.regex`; the installer replaces the comment line that holds the slot with these items, or removes it when there are none |
-| (no marker) | `REVIEW.md` | the project's own review rules, added inside the `DOMAIN-REVIEW` block |
+| (no marker) | `REVIEW.md` | the review rules the owner has written down as such, under a heading `## Project rules` at the end of the `DOMAIN-REVIEW` block; without any, `none yet` under that heading. Do not derive rules from other files |
 
-Around the `hooks-install` command, the installer sees to lefthook itself
-(`SKILL.md`, section 5). In a Python project, it is a development dependency.
-Elsewhere, it is on `PATH`, from the system's package or the repository's own
-toolchain; name `uv tool install lefthook` only to an owner who accepts `uv`.
+The `hooks-install` slot holds the command only; `SKILL.md`, section 5, says
+where lefthook itself comes from.
 
 Where a gate slot is `none yet`, end the numbered list of the Gates section
 with these two items, so that the section names the gates that do exist:

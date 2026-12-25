@@ -21,9 +21,13 @@ These hold in every step:
 - Copy skill files; never write, summarise, shorten or reword their text, in
   the files or in the report. Two installs then have the same skills.
 - Leave every line of a file the owner already has as it is and where it is.
+  Only the dependency list, the lock file and the pytest settings may have
+  lines rewritten, for the entries this page and [manifest.md](manifest.md)
+  name, because the dependency manager lays them out again. No dependency or
+  setting there is lost or changes its value; a list only gains items.
 - Leave the project's choices to the project. Add no test framework, linter,
-  type checker, CI job or dependency except those this page or
-  [manifest.md](manifest.md) names.
+  type checker, CI job or dependency except those this page or the manifest
+  names.
 - Stay with the install: do not review or change the project's own code,
   chart a roadmap, file an issue or open a pull request for its work.
 
@@ -37,8 +41,11 @@ Read only, and report what the repository has:
   and the result of the test command, run once;
 - `AGENTS.md`, `CLAUDE.md` and other agent instructions; `CONTRIBUTING.md`,
   `REVIEW.md`, issue forms, a pull-request template;
-- CI workflows and their names; a hook runner; Renovate or another updater;
-- the default branch, which the kit's workflows expect to be `main`;
+- CI workflows and their names; a hook runner, hooks in `.git/hooks/`,
+  `git config core.hooksPath`; Renovate, at any path it reads, or another
+  updater;
+- the default branch. One that is not `main` is no conflict; it goes on the
+  owner's list;
 - the GitHub remote, its labels and milestones; whether `gh` works, and with
   what rights.
 
@@ -48,13 +55,21 @@ Before the first file is written or branch is made, post a message with three
 lists:
 
 1. **Created**: the files of [manifest.md](manifest.md) that do not exist yet,
-   the symlinks, and what the scripts will run on (`uv`, or a rebuild).
+   the symlinks, and what the scripts will run on (`uv`, the project's
+   Python, or a rebuild).
 2. **Added to**: each existing file, and the sections or entries it gains,
    dependency and configuration files included.
-3. **Conflicts**: each existing line that would have to change, a CI workflow
-   that is not named `CI`, and each rule of the repository that cannot be
-   followed together with the kit's. A rule of the owner's on the same subject
-   that can be followed as well is not a conflict; both stay.
+3. **Conflicts**: ask the owner how to settle each.
+   - an existing line that would have to change, apart from the dependency,
+     lock and pytest entries above;
+   - a CI workflow that is not named `CI`;
+   - an active hook runner other than lefthook, or a git hook or
+     `core.hooksPath` that `lefthook install` would displace or stop at;
+   - an updater's configuration at another path than the kit's
+     `renovate.json5`;
+   - a rule of the repository that cannot be followed together with the kit's.
+     A rule on the same subject that can be followed as well is no conflict;
+     both stay.
 
 Ask the owner to confirm, and wait. When the owner cannot answer:
 
@@ -69,7 +84,11 @@ the session was given one.
 - Copy each file on the manifest's list with the command there. It leaves
   existing files alone and prints them.
 - Create the `.claude/skills/` symlinks and `CLAUDE.md` as the manifest says.
-- Add to each file it printed:
+- Where the owner has a file with the same role at another path, a workflow
+  named `CI` or a Renovate configuration the owner keeps, add the kit's
+  entries to that file and delete the kit's copy. Every installed place that
+  names the kit's path then names the owner's.
+- Add to each file it printed, and to each such file:
   - Put the kit's sections after the owner's last line, in the kit's order and
     with the kit's wording. Leave out the kit's own title, and with it the
     title and description slots of `AGENTS.md`. In another file where text
@@ -78,10 +97,17 @@ the session was given one.
     sections, so that the text does not join the owner's last section.
   - Where the owner has a section with the same heading, put the kit's lines
     at the end of that section.
+  - In YAML, TOML and JSON, put each entry under the existing key it belongs
+    to, as the kit's hooks in an existing `lefthook.yml`. A key that already
+    has another value is a conflict.
   - Never retitle, reorder, merge or reformat what is there, and never put a
     kit command in place of the owner's.
 - Check: `git diff --numstat <commit the branch started from>` shows 0 deleted
-  lines for every file that existed. Restore any line it counts.
+  lines for every file that existed; restore any line it counts. For the
+  files that hold the dependency list, the lock and the pytest settings,
+  compare the parsed values with that commit instead: each earlier dependency,
+  locked version and setting is still there with its value, and the deleted
+  lines lie in those entries only.
 
 ## 4. Fill the fact slots
 
@@ -95,19 +121,28 @@ Each `@@FILL:<name>@@` is a fact about this repository.
 
 ## 5. Wire the enforcement
 
-- **Scripts.** With Python in the repository, or an owner who accepts `uv`,
-  keep them as copied and run them through `uv`. Otherwise rebuild each in the
-  repository's toolchain by [other-toolchains.md](other-toolchains.md). Then
-  every installed place that names a script names the rebuilt one, and the
-  lines that show the form of a pin follow the rebuilt checker; no other line
-  of a skill changes.
+- **Scripts.** Which case holds depends on Python and on the owner:
+  - Python in the repository, or an owner who has accepted `uv`: keep them as
+    copied and run them through `uv`.
+  - Python in the repository, and an owner who rules out `uv`: run them with
+    the project's own Python, 3.14 or later, and add the two dependencies in
+    the header of `check_references.py` to the development dependencies. Every
+    installed command line that names `uv` names that Python instead. An older
+    Python is a conflict.
+  - No Python, and an owner who has not accepted `uv`, or cannot answer:
+    rebuild each in the repository's toolchain by
+    [other-toolchains.md](other-toolchains.md). Then every installed place
+    that names a script names the rebuilt one, and the lines that show the
+    form of a pin follow the rebuilt checker.
+
+  Beyond these, and a path replaced in section 3, no line of a skill changes.
 - **The kit's tests.** The manifest, "The scripts and their tests", says when
   they are installed and what pytest needs to run them.
 - **Hooks.** The runner is lefthook, in every language. It must be findable
   when git runs the hook; a hook that cannot find it lets every push through.
-  - In a Python project, add `lefthook` to the development dependencies, the
-    one tool the install adds, commit the lock file with it, and run the
-    `hooks-install` command in the owner's clone.
+  - In a Python project, add `lefthook` to the development dependencies,
+    commit the lock file with it, and run the `hooks-install` command in the
+    owner's clone.
   - Elsewhere, run that command in the owner's clone only when lefthook is
     already on the machine. Otherwise put lefthook in a scratch directory for
     the proofs, and leave the installation to the owner's list.
@@ -123,7 +158,7 @@ own rules for messages.
 A guard you have not seen refuse something is not installed. Work in a
 throwaway clone in a scratch directory, with its `origin` set to a new bare
 repository there, so that nothing reaches GitHub or stays in the owner's tree.
-Name the rebuilt command where a script was rebuilt.
+Name the command as installed where section 5 changed it.
 
 | Guard | Do | Must happen |
 |---|---|---|
@@ -131,15 +166,19 @@ Name the rebuilt command where a script was rebuilt.
 | Pull-request title | `uv run python -m scripts.check_pr_title "Update things"` | exit 1 |
 | Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, naming that page only |
 | Merge method | merge a branch `feat/x` with `git merge --no-ff`; put a stub `gh` first on `PATH` that prints `[{"head":{"ref":"feat/x","repo":{"full_name":"o/r"}}}]`; then `REPO=o/r uv run python -m scripts.check_merge_method <commit before the merge> HEAD` | exit 1, "merge commit from `feat/x`" |
-| Names in the skills | look up every path, label, command and skill that a file in `.agents/skills/` names: paths in the tree, labels in `.github/labels.toml`, skills in `.claude/skills/`; start each script as below the table | each exists, apart from the names the manifest lists |
+| Names in the skills | look up every path, label, command and skill that a file in `.agents/skills/` names: paths in the tree, labels in `.github/labels.toml`, skills in `.claude/skills/`; a command exists when it starts, as below the table. A placeholder (`<...>`), a glob or a git ref is no name to look up | each exists, apart from the names the manifest lists |
 | Fact slots | `git grep -n '@@FILL:'` | no output |
 
-Start each script without real input, which shows that its command works. With
-`--help`, `check_self_review`, `check_references`, `labels` and
-`check_merge_method` print their usage and exit 0. `check_pr_title` takes no
-options: without an argument it prints its usage and exits 2.
-`check_protection` has no usage: with `< /dev/null` it says that the live
-state is not JSON and exits 2.
+Start each script without real input, which shows that its command works:
+
+| Command | Must happen |
+|---|---|
+| `uv run python -m scripts.check_self_review --help` | usage, exit 0 |
+| `uv run scripts/check_references.py --help` | usage, exit 0 |
+| `uv run python -m scripts.labels --help` | usage, exit 0 |
+| `uv run python -m scripts.check_merge_method --help` | usage, exit 0 |
+| `uv run python -m scripts.check_pr_title` | usage, exit 2 |
+| `uv run python -m scripts.check_protection < /dev/null` | "the live state: not JSON", exit 2 |
 
 Run the kit's tests in the clone too, with the manifest's command, copying
 them there first where they were left out; for rebuilt scripts, run the
@@ -164,7 +203,11 @@ Only the owner can do these; put them in the report with the exact commands:
   `RELEASE_TOKEN` is there, run the `Repository protection` workflow;
 - make the hooks work in every clone: in a Python project, sync the
   development dependencies, then run the `hooks-install` command; elsewhere,
-  install lefthook on the machine first, then run that command.
+  install lefthook on the machine first, from the system's package or the
+  repository's own toolchain, then run that command. Name
+  `uv tool install lefthook` only to an owner who accepts `uv`;
+- where the default branch is not `main`: rename it, or change the name in the
+  kit's workflows and rulesets, which do not apply to it until then.
 
 ## 8. Hand over
 

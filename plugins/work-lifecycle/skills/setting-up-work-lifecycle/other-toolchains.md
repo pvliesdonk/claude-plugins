@@ -1,6 +1,6 @@
 # Rebuilding the scripts in another toolchain
 
-For a repository that has no Python and whose owner does not accept `uv`.
+For a repository that has no Python and whose owner has not accepted `uv`.
 Rebuild all six scripts in the repository's own toolchain. Each section says
 what one script reads, checks, prints and exits with, where the kit names it,
 and the cases that prove a rebuilt version.
@@ -59,11 +59,12 @@ does not have is reported by name with the reason, and counts as not proven.
   file. A deleted ref (a local sha of zeros) and a remote ref outside
   `refs/heads/` need none. The local ref may contain a space, so split each
   line from the right. Object names have 40 or 64 digits.
-- **Prints**: on recording, one line with the first 12 digits of the commit.
-  On refusing a push, one line per unreviewed branch, then two lines without a
-  prefix: how to get a record, and the hint
-  `LEFTHOOK_EXCLUDE=self-review git push`. Its other lines start with
-  `self-review: `, except the usage and error of wrong options.
+- **Prints**: on recording, one line on standard output with the first 12
+  digits of the commit. Refusals and errors go to standard error. On refusing
+  a push, one line per unreviewed branch, then two lines without a prefix: how
+  to get a record, and the hint `LEFTHOOK_EXCLUDE=self-review git push`. Its
+  other lines start with `self-review: `, except the usage and error of wrong
+  options.
 - **Exits**: 0 when recorded or when every branch has a record; 1 when the
   report or the push is refused, a line is malformed, or git fails; 2 when
   the options are wrong or stdin is a terminal.
@@ -343,7 +344,8 @@ Cases in `tests/scripts/test_labels.py` (8):
   looked at.
 - **Prints**: one line per wrong merge commit on stderr, with its first seven
   digits, the branch it came from or that it belongs to no pull request, and
-  the rule, after `merge-method: `.
+  the rule, after `merge-method: `. A branch in a fork is printed as
+  `fork:<branch>`.
 - **Exits**: 0 without a wrong merge commit; 1 with one, or when `git` or
   `gh` fails; 2 when an argument or `REPO` is missing.
 

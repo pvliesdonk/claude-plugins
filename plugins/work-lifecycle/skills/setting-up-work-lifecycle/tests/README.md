@@ -108,5 +108,9 @@ baseline, on the skill as of commit `bfc04b8`. All four scenarios pass.
   commit.
 
 The sentences that the agents reported as unclear were settled
-afterwards in `SKILL.md`, `manifest.md` and `other-toolchains.md`; the
-scenarios were not run again on that text.
+afterwards in `SKILL.md`, `manifest.md` and `other-toolchains.md`.
+
+Scenarios 03 and 04 were run again on commit `076d552`, and both pass (03:
+`AGENTS.md` +114/-0, `CONTRIBUTING.md` +131/-0, 13 of 13 skill files
+identical). 01 and 02 were not run again, and none on the text after that
+commit.
