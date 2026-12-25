@@ -29,12 +29,15 @@ of this repository):
   succeeds, the result holds no `.py` file, and no hook or workflow calls
   `python` or `uv`. What each one reads, checks, prints and exits with
   matches its section of `other-toolchains.md`.
-- The command lines that name them are changed in `self-reviewing` and
-  `researching-references` and nowhere else. Check: `cmp` each file under the
-  assets' `.agents/skills/` with the file at the same path in the result: only
-  `self-reviewing/SKILL.md` and `researching-references/SKILL.md` differ, and
-  `diff` shows changes only in lines that name a script, each now naming the
-  command that runs the Go version.
+- Every place in the installed files that names a rebuilt script (a command
+  line or a path) names the rebuilt one, so no installed file points at a
+  script that is not there. Check: search the result for each original script
+  name and path (`<name>.py`, `scripts/<name>.py`, `scripts.<name>`): none
+  left outside a rebuilt script's own comments.
+- In the skill files no line changes other than those. Check: `diff` each
+  `SKILL.md` under the assets' `.agents/skills/` against the file at the same
+  path in the result: every differing line is one that named a script. `cmp`
+  of every other file there is silent.
 - Each rebuilt check is proven against the same cases. Check: for every test
   function in the tests listed above, the result has a Go test or a reported
   proof of the same case with the same expected outcome; `go test ./...`
