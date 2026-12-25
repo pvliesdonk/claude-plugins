@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 Peter van Liesdonk
+# SPDX-License-Identifier: MIT
+"""Require that a merge commit on main comes from an integration branch.
+
+The ruleset of ``main`` allows a squash and a merge commit for every pull
+request, because a ruleset selects the target branch and not the source. Only
+an integration branch's final pull request is merged with a merge commit
+(``docs/contribute/integration-branches.md``). The ``Merge method`` job of
+``ci.yml`` runs this script on every push to ``main``, so it reports a wrong
+merge after the fact; it cannot prevent one.
+
+Only the first-parent line of the push is read: a merge of ``main`` inside an
+integration branch is part of that branch's history and passes.
+
+Usage, with ``REPO`` set to ``owner/name`` and ``gh`` signed in::
+
+    uv run python -m scripts.check_merge_method BEFORE AFTER
+"""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from collections.abc import Callable, Sequence
+
+INTEGRATION_PREFIX = "integration/"
+RULE = "only an integration branch's final pull request is merged with a merge commit"
+_ZERO = re.compile(r"0{40}|0{64}")
+
+
+def _run(*command: str) -> str:
+    return subprocess.run(  # noqa: S603 -- git or gh with fixed arguments, no shell
+        command,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def merge_commits(before: str, after: str) -> list[str]:
+    """The merge commits a push added to the branch itself, oldest first.
+
+    Args:
+        before: The commit the branch pointed to before the push, or all
+            zeros when the push created the branch; then only ``after`` is
+            looked at.
+        after: The commit the branch points to now.
+    """
+    commits = ["--no-walk", after] if _ZERO.fullmatch(before) else [f"{before}..{after}"]
+    return _run(
+        "git", "rev-list", "--first-parent", "--min-parents=2", "--reverse", *commits
+    ).splitlines()
+
+
+def problems(shas: Sequence[str], head_ref: Callable[[str], str | None]) -> list[str]:
+    """Say which merge commits did not come from an integration branch.
+
+    Args:
+        shas: The merge commits to check.
+        head_ref: Gives the source branch of the pull request a commit
+            belongs to, or ``None`` when it belongs to none.
+    """
+    found: list[str] = []
+    for sha in shas:
+        ref = head_ref(sha)
+        if ref is None:
+            found.append(f"{sha[:7]}: merge commit that belongs to no pull request; {RULE}")
+        elif not ref.startswith(INTEGRATION_PREFIX):
+            found.append(f"{sha[:7]}: merge commit from `{ref}`; {RULE}")
+    return found
+
+
+def _pull_request_head(repo: str, sha: str) -> str | None:
+    """Look up the source branch of the pull request that brought in ``sha``."""
+    ref = _run("gh", "api", f"repos/{repo}/commits/{sha}/pulls", "--jq", ".[0].head.ref // empty")
+    return ref or None
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Check the commits of one push; returns 1 when there is a problem."""
+    parser = argparse.ArgumentParser(
+        description="Require that a merge commit on main comes from an integration branch."
+    )
+    parser.add_argument("before", help="the commit main pointed to before the push")
+    parser.add_argument("after", help="the commit main points to now")
+    args = parser.parse_args(argv)
+    repo = os.environ.get("REPO")
+    if not repo:
+        parser.error("set REPO to the repository, as owner/name")
+    try:
+        found = problems(
+            merge_commits(args.before, args.after),
+            head_ref=lambda sha: _pull_request_head(repo, sha),
+        )
+    except subprocess.CalledProcessError as error:
+        # A commit git does not have, or a refused API call: one line, not a traceback.
+        command = " ".join(error.cmd[:2])
+        reason = (error.stderr or "").strip().splitlines()
+        sys.stderr.write(
+            f"merge-method: {command} failed: {reason[0] if reason else error.returncode}\n"
+        )
+        return 1
+    except OSError as error:
+        # git or gh not on PATH.
+        sys.stderr.write(f"merge-method: {error}\n")
+        return 1
+    for problem in found:
+        sys.stderr.write(f"merge-method: {problem}\n")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

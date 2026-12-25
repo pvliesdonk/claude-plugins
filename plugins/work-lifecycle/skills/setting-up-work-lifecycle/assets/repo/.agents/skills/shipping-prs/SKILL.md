@@ -81,6 +81,15 @@ Open the PR in the same repo as its issue, always as a draft, then follow
 `CONTRIBUTING.md`'s "Pull requests" section: pass the gates and run the
 `self-reviewing` skill first, and fill every section of the PR template.
 
+Pick the base branch before creating the PR: when the stack or milestone the
+work belongs to runs on an integration branch (the plan or the milestone's
+refinement issue names `integration/<name>`), pass
+`--base integration/<name>` (in a stack, for the bottom PR) and write
+`Refs #N` in the body instead of `Closes #N`, which does nothing on a
+non-default base. The final `integration/<name>` →
+`main` PR carries every `Closes` line and is merged with a merge commit;
+`docs/contribute/integration-branches.md` has the whole workflow.
+
 ### 5. Mark it ready for review
 
 When CI is green on the latest commit and nothing is left to do, mark the PR

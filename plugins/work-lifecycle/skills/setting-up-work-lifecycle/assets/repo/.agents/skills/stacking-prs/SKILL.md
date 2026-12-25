@@ -8,9 +8,11 @@ description: >-
 
 A stack is a chain of dependent pull requests, each based on the branch of the one below it, that GitHub lists as one stack and the owner merges at once. Chained bases alone are not a stack: until the chain is linked, each PR above the bottom one merges into the branch below it, not into `main` (`docs/design/reference/github-stacks.md`).
 
+Build a stack planned at more than three PRs, or one for a milestone whose features must reach `main` together, on an integration branch instead of `main`: every PR in it then writes `Refs`, not `Closes` (`docs/contribute/integration-branches.md`).
+
 ## 1. Plan the stack before the first edit
 
-- Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` for the bottom PR, the branch below for every other.
+- Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` or the integration branch the plan names for the bottom PR, the branch below for every other.
 - Size each PR by the `shipping-prs` skill's "Size the change before coding" step.
 - End every PR's section with this task: pass the gates in `AGENTS.md`, run the `self-reviewing` skill against the PR's base, fix or justify every finding, push, open the PR as a draft with the section's base, add it to the stack from the second PR on (step 3), and take it through the `shipping-prs` skill, steps 5 and 6, until it is settled.
 - Mark a section done in the plan once its PR is settled. After a compaction, re-read the plan and resume at the first section not done.
@@ -48,7 +50,7 @@ When a lower PR's branch gained commits, restack with `gh stack rebase --no-trun
 
 Then push each restacked branch, bottom first, each after its `self-reviewing` run: `git push --force-with-lease origin <branch>`.
 
-When `main` moved, leave the stack as it is until every PR in it is settled (step 5).
+When `main` moved, leave the stack as it is until every PR in it is settled (step 5). A stack on an integration branch is not restacked when `main` moves, in step 5 either.
 
 ### Recovery
 
