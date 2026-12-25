@@ -33,7 +33,7 @@ sources:
 
 # GitHub repository rulesets, as the protection files use them
 
-This page records how GitHub's repository rulesets behave, as far as `.github/rulesets/protect-main.json`, `protection.yml` and `scripts/check_protection.py` depend on it. It starts with the bypass list, for the owner's decision on #93. The other Foundation protection issues (#117, #129, #78) extend it with the facets they depend on. It leaves out push rulesets, tag rulesets and organization rulesets.
+This page records how GitHub's repository rulesets behave, as far as `.github/rulesets/protect-main.json`, `protection.yml` and `scripts/check_protection.py` depend on it. It starts with the bypass list. It leaves out push rulesets, tag rulesets and organization rulesets.
 
 ## Scope
 
@@ -54,22 +54,22 @@ This page records how GitHub's repository rulesets behave, as far as `.github/ru
 ### Reading the bypass the calling account holds
 
 - `GET /repos/{owner}/{repo}/rulesets/{ruleset_id}` returns `current_user_can_bypass`, one of `always`, `pull_requests_only`, `never` or `exempt`. [source: rest-rules] (response schema) This is a way to see the owner's bypass without pushing.
-  - Before #93 the owner's token read `always`, with `bypass_actors` `[{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]`. [observed: `gh api repos/pvliesdonk/rpg-tracker/rulesets/<id>`, 2026-12-17]
-  - After #93 is applied it should read `pull_requests_only`. [unverified] The same call after the apply run confirms it.
+  - With `always`, the owner's token read `always`, with `bypass_actors` `[{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]`. [observed: `gh api repos/OWNER/REPO/rulesets/<id>`, 2026-12-17]
+  - With `pull_request`, it should read `pull_requests_only`. [unverified] The same call after the apply run confirms it.
 
 ### Required status checks and the app that reports them
 
 - Each entry of `required_status_checks` has a `context`, the name the status check must have on the commit, and an optional `integration_id`, "the optional integration ID that this status check must originate from". Both the create and the update endpoints accept it. [source: rest-rules] (`required_status_checks` rule parameters) [pins: tests/scripts/test_check_protection.py::test_every_required_check_must_come_from_github_actions]
-- Without `integration_id`, nothing in the rule says who must report the check, so a status of that name from any account or app allowed to post statuses counts. [source: rest-rules] (the parameter is optional and is the only one naming a source) [unverified] that GitHub then accepts a status from any poster; #117's "Done when" asks for a throwaway status posted by a token other than GitHub Actions' to settle it.
-- `GET /repos/{owner}/{repo}/rulesets/{id}` returns an unpinned check with no `integration_id` key: `[{"context": "CI Success"}]`. [observed: the live `protect-main` ruleset before #117, 2026-12-17] `scripts/check_protection.py` compares every key the file sets, so once the file pins the check, a live check without the key, or with another app, is reported as a difference.
-- The GitHub Actions app has id 15368, and CI's `CI Success` check runs on `main` carry that app. [observed: `gh api /apps/github-actions` and `gh api repos/pvliesdonk/rpg-tracker/commits/<sha>/check-runs`, field `app.id`, 2026-12-17]
+- Without `integration_id`, nothing in the rule says who must report the check, so a status of that name from any account or app allowed to post statuses counts. [source: rest-rules] (the parameter is optional and is the only one naming a source) [unverified] that GitHub then accepts a status from any poster; a throwaway status posted by a token other than GitHub Actions' would settle it.
+- `GET /repos/{owner}/{repo}/rulesets/{id}` returns an unpinned check with no `integration_id` key: `[{"context": "CI Success"}]`. [observed: the live `protect-main` ruleset before the pin, 2026-12-17] `scripts/check_protection.py` compares every key the file sets, so once the file pins the check, a live check without the key, or with another app, is reported as a difference.
+- The GitHub Actions app has id 15368, and CI's `CI Success` check runs on `main` carry that app. [observed: `gh api /apps/github-actions` and `gh api repos/OWNER/REPO/commits/<sha>/check-runs`, field `app.id`, 2026-12-17]
 - `strict_required_status_checks_policy` (required, boolean) decides "whether pull requests targeting a matching branch must be tested with the latest code"; it "will not take effect unless at least one status check is enabled". [source: rest-rules] (`required_status_checks` rule parameters)
-- The repository setting `allow_update_branch` is described as "`true` to always allow a pull request head branch that is behind its base branch to be updated even if it is not required to be up to date before merging". [source: rest-repos] ("Update a repository", `allow_update_branch`) That the update offer appears anyway once the check is strict is [unverified]; a pull request behind `main` after #129 merges shows it.
+- The repository setting `allow_update_branch` is described as "`true` to always allow a pull request head branch that is behind its base branch to be updated even if it is not required to be up to date before merging". [source: rest-repos] ("Update a repository", `allow_update_branch`) That the update offer appears anyway once the check is strict is [unverified]; a pull request behind `main` shows it.
 
 ### Code scanning merge protection
 
 - A `code_scanning` rule holds `code_scanning_tools`, each with a `tool` name, an `alerts_threshold` (`none`, `errors`, `errors_and_warnings`, `all`) and a `security_alerts_threshold` (`none`, `critical`, `high_or_higher`, `medium_or_higher`, `all`), all three required. [source: rest-rules] (`code_scanning` rule)
 - With the rule, a pull request cannot merge while a required tool finds an alert at the ruleset's severity, while a required tool's analysis is still in progress, or when a required tool is not configured for the repository. [source: available] ("Require code scanning results")
-- So a required tool must analyse every pull request to the branch, or the merge waits. CodeQL runs on every `pull_request` here, with no path filter (`.github/workflows/codeql.yml`). [observed: CodeQL analyses for `refs/pull/214/merge` and `refs/pull/215/merge`, `gh api repos/pvliesdonk/rpg-tracker/code-scanning/analyses`, 2026-12-17]
-- CodeQL's analyses are recorded under the tool name `CodeQL`, one per language category. [observed: same call, field `tool.name`, 2026-12-17] The open alerts on `main` on that day were all Scorecard's, so a rule requiring only CodeQL does not block on them. [observed: `gh api repos/pvliesdonk/rpg-tracker/code-scanning/alerts?state=open`, 2026-12-17]
+- So a required tool must analyse every pull request to the branch, or the merge waits. CodeQL runs on every `pull_request` here, with no path filter (`.github/workflows/codeql.yml`). [observed: CodeQL analyses for two pull requests' `refs/pull/<PR>/merge`, `gh api repos/OWNER/REPO/code-scanning/analyses`, 2026-12-17]
+- CodeQL's analyses are recorded under the tool name `CodeQL`, one per language category. [observed: same call, field `tool.name`, 2026-12-17]
 - Whether the rule counts only alerts a pull request introduces, or also alerts already open on the base, is [unverified]. A pull request that adds a finding at the threshold, after merge, settles it.

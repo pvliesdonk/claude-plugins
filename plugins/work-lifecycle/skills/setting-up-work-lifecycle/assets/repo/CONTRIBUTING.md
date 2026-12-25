@@ -4,11 +4,6 @@ These rules govern every issue and pull request, and where each kind of fix
 goes. File issues with the `filing-issues` skill and open pull requests with
 the `shipping-prs` skill; where a skill and this file disagree, this file wins.
 
-Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
-Report a suspected vulnerability privately, as the
-[security policy](SECURITY.md) says, never in an issue.
-[Governance](GOVERNANCE.md) says who decides and how.
-
 ## Filing issues
 
 File every issue with a form from `.github/ISSUE_TEMPLATE/`, except a
@@ -99,53 +94,36 @@ time, or as a stack of dependent pull requests (`AGENTS.md`, PR Discipline).
 - It closes or references an issue, unless it is a typo fix or a
   Renovate update.
 - It is one behaviour, sized as the `shipping-prs` skill, "Size the change before coding", says.
-- It passes `make check`, the same gates CI runs.
+- It passes @@FILL:gate-all@@, the same gates CI runs.
 - It updates the documentation it touches in the same pull request
   (`AGENTS.md`, "Documentation Discipline"); where documentation goes:
   [`docs/contribute/where-docs-go.md`](docs/contribute/where-docs-go.md).
 - It conforms to `docs/design/` (entry point `architecture.md`), or changes
   it in the same pull request, and it describes there what it builds
   (`AGENTS.md`, Design).
-- It is offered under the project's MIT licence (`LICENSE`), and every
-  commit is signed off by its author (`git commit -s`), certifying the
-  [Developer Certificate of Origin](https://developercertificate.org/).
-  The `commit-msg` and pre-push hooks (`make install`) and the `Sign-off`
-  job check it; to sign off commits already made, run
-  `git rebase --signoff origin/main` and push with `--force-with-lease`.
 
 ### Coding standards
 
-- **Python** (the server): Ruff with every rule selected and Google-style
-  docstrings, and mypy in strict mode; settings in `pyproject.toml`.
-- **TypeScript and Svelte** (the client): ESLint with no warnings allowed,
-  Prettier, `svelte-check`, and stylelint on components' styles, which
-  takes colours and typefaces from the theme only; settings in `client/`.
-- **Both**: a type hint on every signature, a docstring on every public
-  function, and the SPDX header lines `AGENTS.md` ("Conventions") names.
+- @@FILL:coding-standards@@
 - Silence a finding only on the one line or file that needs it, with the
   reason beside it.
-- `make format` applies the formatters; `make lint` and `make types` check.
 
 ### Tests
 
 - A pull request that adds or changes behaviour adds or changes tests in the
-  automated test suite under `tests/` or `client/` that fail if that
+  automated test suite under `tests/` that fail if that
   behaviour breaks.
 - A bug fix adds a regression test that fails without the fix.
 - A test found flaky gets a bug issue.
-- Run the suite with `make test`.
-- How tests are written: the `writing-tests` skill
-  (`.agents/skills/writing-tests/SKILL.md`); the decisions behind it are in
-  `docs/design/testing.md`.
+- Run the suite with @@FILL:test-commands@@.
 
 ## Where to send fixes
 
-- **Anything in this repository**, including files ported from
-  `markdown-vault-mcp` (`AGENTS.md`, `REVIEW.md`, this file, the issue
-  forms, the pull-request template, the skills) and the `roadmapping`
-  skill copied from the roadmapping plugin: open a PR here. No fix needs
-  to go to either source.
+- **Anything in this repository**, including files that came from the
+  work-lifecycle plugin (`AGENTS.md`, `REVIEW.md`, this file, the issue
+  forms, the pull-request template, the skills): open a PR here. No fix needs
+  to go to the plugin.
 - **The `grilling` skill** is the exception: an exact copy from
   [mattpocock/skills](https://github.com/mattpocock/skills), whose source
-  commit `REUSE.toml` records. A fix to its text goes there; what this
+  commit the `NOTICE.md` beside it records. A fix to its text goes there; what this
   repository adds to it goes in the `refining` skill.
