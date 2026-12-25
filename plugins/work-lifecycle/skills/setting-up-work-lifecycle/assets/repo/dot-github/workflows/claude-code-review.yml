@@ -86,7 +86,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
-      # The project's toolchain and dependencies, as in ci.yml,
+      # The project's toolchain and dependencies,
       # so that Claude can run part of the suite to check a finding.
       # Installing changes no tracked file.
       # @@FILL:toolchain-install-steps@@
