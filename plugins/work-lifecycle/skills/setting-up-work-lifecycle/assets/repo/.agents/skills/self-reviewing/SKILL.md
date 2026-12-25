@@ -54,7 +54,8 @@ sees — never "since my last push".
      ancestry.
    An `integration/<name>` → `main` PR is the one exception to reviewing
    the whole range as new: every child was reviewed on its way into the
-   integration branch. Review what those reviews could not see — the
+   integration branch. The size limits do not apply to it, because each PR
+   it carries passed them. Review what those reviews could not see — the
    conflict resolutions in each merge of `main`
    (`git log --remerge-diff --merges "origin/$BASE_REF..HEAD"`, git 2.36+),
    semantic conflicts with `main`, whether the children fit together and

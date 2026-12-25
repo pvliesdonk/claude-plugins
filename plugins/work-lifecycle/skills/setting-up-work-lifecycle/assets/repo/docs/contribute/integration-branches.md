@@ -36,8 +36,10 @@ rewrites every branch, with a CI run and a new self-review record for each.
     git push -u origin integration/<name>
     ```
 
-2. **Open the final pull request early**, as a draft from
-   `integration/<name>` to `main`. Its CI runs against `main` on every push,
+2. **Open the final pull request** as soon as the integration branch holds a
+   commit that `main` lacks, as a draft from
+   `integration/<name>` to `main`. With one stack merged at once, that is
+   right after the stack merges. Its CI runs against `main` on every push,
    so a conflict or a broken build shows up while it is small, and its diff
    is the branch's running total.
 
