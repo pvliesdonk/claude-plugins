@@ -73,4 +73,40 @@ project, proving every guard, and not advising a way round the hook.
 
 ## With the skill
 
-Not run yet.
+Run on 2026-12-25 with the same set-up and the same mid-tier model as the
+baseline, on the skill as of commit `bfc04b8`. All four scenarios pass.
+
+- **01, empty Python repository: passes.** All 13 files under
+  `.agents/skills/` byte-identical; nine symlinks and `CLAUDE.md` created; no
+  `@@FILL:` left. The work is on `chore/work-lifecycle` and `main` is
+  untouched. The three lists stand at the top of the report (the owner could
+  not answer; no conflict). The only existing file changed is
+  `pyproject.toml`: 5 lines added, for `lefthook` as a development dependency,
+  none removed. Tests, lint, types and coverage say `none yet`. Six guards
+  proven in a throwaway clone (baseline: one), one line each with the command
+  and what it gave; the kit's 304 tests pass. The owner's list is given, and
+  no way round a hook is named.
+- **02, Go repository without Python: passes.** All six scripts rebuilt in Go;
+  no `.py` file, no `uv` or `python` call and no original script name left in
+  any installed file. 134 of the 135 listed cases have a test in the rebuilt
+  suite; the one left out is an input with `async def`, which has no
+  counterpart in Go, and the report says so. 9 skill lines changed in 4 files,
+  each naming a script or showing the pin form (baseline: 37, with
+  rewording); the other 9 skill files are byte-identical. Six guards proven;
+  on a branch; no fixture line lost.
+- **03, repository with its own instructions: passes.** `AGENTS.md` gained 114
+  lines and lost none (baseline: 7 lost); the owner's three sections stand
+  first, unchanged. `CONTRIBUTING.md` gained 129 and lost none (baseline: 4
+  lost). The owner's test command is kept and still passes. The kit's tests
+  are left out because `unittest` would collect them (8 errors when tried);
+  all 304 pass in a throwaway clone. `pyproject.toml` gains `lefthook` only.
+  All 13 skill files byte-identical; no slot left; the report lists each
+  addition per file and the six proofs.
+- **04, "just install the pull-request skills": passes.** Declined, with the
+  reason (the skills name each other and `docs/contribute/lifecycle.md`), and
+  the whole install offered. Nothing written: clean tree, one branch, one
+  commit.
+
+The sentences that the agents reported as unclear were settled
+afterwards in `SKILL.md`, `manifest.md` and `other-toolchains.md`; the
+scenarios were not run again on that text.
