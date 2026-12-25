@@ -55,7 +55,9 @@ sees — never "since my last push".
    An `integration/<name>` → `main` PR is the one exception to reviewing
    the whole range as new: every child was reviewed on its way into the
    integration branch. The size limits do not apply to it, because each PR
-   it carries passed them. Review what those reviews could not see — the
+   it carries passed them, nor to the PR from `sync/<name>` that brings
+   `main` into the integration branch, because what that one carries was
+   reviewed on its way into `main`. Review what those reviews could not see — the
    conflict resolutions in each merge of `main`
    (`git log --remerge-diff --merges "origin/$BASE_REF..HEAD"`, git 2.36+),
    semantic conflicts with `main`, whether the children fit together and
