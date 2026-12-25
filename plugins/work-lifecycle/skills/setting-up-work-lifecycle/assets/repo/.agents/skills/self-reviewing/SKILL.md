@@ -61,10 +61,10 @@ sees — never "since my last push".
    semantic conflicts with `main`, whether the children fit together and
    the docs describe the finished result, and the `Closes` lines.
    `docs/contribute/integration-branches.md` covers the rebased case.
-   The size limits do not apply to it, because each PR
-   it carries passed them, nor to the PR from `sync/<name>` that brings
-   `main` into the integration branch, because what that one carries was
-   reviewed on its way into `main`.
+   The size limits do not apply to an `integration/<name>` → `main` PR,
+   because each PR it carries passed them, nor to the PR from `sync/<name>`
+   that brings `main` into the integration branch, because what that one
+   carries was reviewed on its way into `main`.
 2. Compute and **check** the endpoints before reviewing:
 
    ```bash
