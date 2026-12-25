@@ -1,0 +1,6 @@
+[project]
+name = "steeptime"
+version = "0.1.0"
+description = "Format tea steeping times."
+readme = "README.md"
+requires-python = ">=3.14"
