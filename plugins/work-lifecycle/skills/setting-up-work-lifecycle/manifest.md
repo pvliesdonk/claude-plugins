@@ -137,9 +137,12 @@ Two things are created and not copied:
 
 The scripts need Python 3.14 or later, which `uv` provides from the copied
 `.python-version`. The installer adds that file only where the repository has
-none. In a Python project it also sets the interpreter of the project's own
-`uv` commands: present it under Conflicts unless `requires-python` and the
-project's CI already run on 3.14 or later. A pin below 3.14 is a conflict.
+none. The copied file pins Python 3.15. In a Python project it also sets the
+interpreter of the project's own `uv` commands. That is a conflict where the
+project's `requires-python` does not allow the pinned version, or where its CI
+or another tool pins an older Python; otherwise it is no conflict, and the
+report says that the project's `uv` commands now run on the pinned version. An
+existing pin below 3.14 is a conflict.
 
 The scripts were written for Ruff with `line-length = 100`, Google docstrings
 and every rule selected except `COM812`, `D203` and `D213`, and in `tests/`

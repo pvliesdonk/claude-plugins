@@ -69,9 +69,10 @@ lists:
    - an updater's configuration at another path than the kit's
      `renovate.json5`;
    - what [manifest.md](manifest.md) names as a conflict: a Python pin below
-     3.14, a `.python-version` that would change the project's interpreter,
-     findings of the repository's own linter, formatter or type checker on the
-     kit's files, a `CLAUDE.md` with other content;
+     3.14, a copied `.python-version` that the project's `requires-python`, CI
+     or another tool does not allow, findings of the repository's own linter,
+     formatter or type checker on the kit's files, a `CLAUDE.md` with other
+     content;
    - a rule of the repository that cannot be followed together with the kit's.
      A rule on the same subject that can be followed as well is no conflict;
      both stay.
