@@ -36,7 +36,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # None needs a build: CodeQL reads the source.
+        # `build-mode: none` below suits a language CodeQL analyses without a
+        # build; a language that needs one gets a build mode of its own.
         language: ["@@FILL:codeql-languages@@", actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

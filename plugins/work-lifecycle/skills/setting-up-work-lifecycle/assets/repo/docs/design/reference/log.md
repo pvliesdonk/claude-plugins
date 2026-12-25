@@ -2,7 +2,7 @@
 
 ## 2026-12-22
 
-- Added [how GitHub stacks pull requests](github-stacks.md), from the `gh-stack` extension's documentation and source at 80b6d6e and this repository's own stacks. Chained bases are not a stack until they are linked; an unlinked chain merges each pull request into the branch below. The REST calls to list, read, create and extend a stack work from a cloud agent session, where GraphQL, which the extension needs, is refused.
+- Added [how GitHub stacks pull requests](github-stacks.md), from the `gh-stack` extension's documentation and source at 80b6d6e and the stacks of the repository this page was written in. Chained bases are not a stack until they are linked; an unlinked chain merges each pull request into the branch below. The REST calls to list, read, create and extend a stack work from a cloud agent session, where GraphQL, which the extension needs, is refused.
 
 ## 2026-12-17
 
@@ -24,13 +24,13 @@
   commits: the author it configures, the `Co-authored-by` trailer its prompt
   asks for. Read from `action.yml`,
   `git-config.ts` and `create-prompt/index.ts` at the
-  pinned commit. No commit by the action exists on this repository yet.
+  pinned commit. No commit by the action exists on the repository this page was written in yet.
 - New: [Pull request size and review effectiveness](pull-request-size.md),
   ported from markdown-vault-mcp (1f2cca556), where it was
   researched on 2026-10-17. Departures: this repository's dependents only,
   and no count of the sibling's directory.
 - Then re-ran the refute pass on every claim against its source, so the
-  page's verification is this repository's own, and promoted it to
+  page's verification is that of the repository this page was written in, and promoted it to
   `stable`. Read the Google, kernel, Chroma, Anthropic, Claude Code,
   SmartBear and LinearB pages, the arXiv HTML of Kudrjavets 2022, SWE-bench
   (v3), Multi-SWE-bench (v1) and SWE-Bench Pro (v2), and the PDFs of Bosu

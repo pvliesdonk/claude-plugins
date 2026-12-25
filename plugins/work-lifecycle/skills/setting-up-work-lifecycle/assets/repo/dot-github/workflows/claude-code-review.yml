@@ -161,7 +161,7 @@ jobs:
           # (`gh pr create` and the gates). Claude can run code of the pull
           # request through the tests, so what bounds this job is who may
           # start it (see `if` above) and the branch rules on main.
-          # That code can also read the Claude login token.
+          # That code can also read the Claude login token: accepted.
           #
           # The action adds its own tools for this mode, among them the ones
           # that commit and push. The prompt above forbids a change, and the

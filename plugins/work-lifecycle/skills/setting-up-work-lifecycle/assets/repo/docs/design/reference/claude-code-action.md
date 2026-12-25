@@ -69,8 +69,8 @@ whoever reconsiders it.
 ## The action's commits
 
 `.github/workflows/claude.yml` lets Claude commit to a pull request's branch
-when a comment asks it to. No such commit has been made yet on this
-repository; the claims below are read from the action's source.
+when a comment asks it to. No such commit has been made yet on the
+repository this page was written in; the claims below are read from the action's source.
 
 - `use_commit_signing` defaults to `false`, and `claude.yml` does not set
   it. Then Claude commits with git through the action's wrappers.

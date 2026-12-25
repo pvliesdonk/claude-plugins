@@ -70,8 +70,8 @@ only on a pull request, never on a direct push
 So a direct push to `main` is refused for the owner as for everyone else,
 and every change reaches `main` through a pull request. The owner keeps one
 deliberate override: merging a pull request whose `CI Success` has not
-passed, for when a broken check blocks its own fix. The mode is this
-rather than `always`, which would also let an admin push straight to `main`.
+passed, for when a broken check blocks its own fix. The owner chose this
+over `always`, which also let an admin push straight to `main`.
 The rulesets stay editable by an admin either way, so
 neither choice can lock the owner out.
 

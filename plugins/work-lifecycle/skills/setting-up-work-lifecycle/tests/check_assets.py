@@ -266,7 +266,10 @@ def unparsable(root: Path) -> list[str]:
 
 def changed_grilling(root: Path) -> list[str]:
     """Report a `grilling` skill that is not the exact copy it has to be."""
-    digest = hashlib.sha256((root / GRILLING).read_bytes()).hexdigest()
+    skill = root / GRILLING
+    if not skill.is_file():
+        return [f"{GRILLING}:1: grilling: the file is missing"]
+    digest = hashlib.sha256(skill.read_bytes()).hexdigest()
     if digest == GRILLING_SHA256:
         return []
     return [f"{GRILLING}:1: grilling: sha256 is {digest}, not {GRILLING_SHA256}"]
@@ -305,10 +308,16 @@ def _paths_in(part: str, text: str, offset: int) -> Iterator[tuple[int, str]]:
 
 
 def _resolve(name: str, target: str) -> str:
-    """Resolve a relative link of a file to a path from the repository's root."""
+    """Resolve a relative link of a file to a path from the repository's root.
+
+    A link that climbs above the root is returned as written, which names
+    nothing in the tree.
+    """
     parts: list[str] = []
     for part in (Path(installed_name(name)).parent / target).parts:
         if part == "..":
+            if not parts:
+                return target
             parts.pop()
         else:
             parts.append(part)

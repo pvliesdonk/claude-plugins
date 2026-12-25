@@ -371,5 +371,5 @@ pull requests above it.
   through ordered pieces of one feature; the benchmarks measure whole-issue
   resolution. Their file counts are the best available proxy.
 - Whether review bots degrade with size the way human reviewers and agent
-  authors do is observed in this project's own history, not in a published
+  authors do is observed in the history of the repository this page was written in, not in a published
   study.

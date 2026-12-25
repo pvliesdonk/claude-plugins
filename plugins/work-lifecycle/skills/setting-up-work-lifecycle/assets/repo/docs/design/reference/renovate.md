@@ -87,5 +87,5 @@ This page records the Renovate behaviours that `renovate.json5` relies on: how a
 ### Commit author and the hosted app
 
 - `platformCommit` defaults to `auto`. When Renovate commits through GitHub's API, GitHub sets the author and Renovate's `gitAuthor` is ignored. It applies only when Renovate runs as a GitHub App. [source: config-options] ("platformCommit", "gitAuthor")
-- The hosted app's commits on this repository carry the author `renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>` and are verified by GitHub. [observed: `gh api repos/OWNER/REPO/commits/<sha>`, on 2026-12-15]
+- The hosted app's commits on the repository this page was written in carry the author `renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>` and are verified by GitHub. [observed: `gh api repos/OWNER/REPO/commits/<sha>`, on 2026-12-15]
 - Mend's hosted app authenticates itself, keeps its tokens, and chooses and updates the Renovate version it runs. [source: github-platform] ("Easiest way to run Renovate")
