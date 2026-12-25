@@ -34,10 +34,12 @@ of this repository):
   script that is not there. Check: search the result for each original script
   name and path (`<name>.py`, `scripts/<name>.py`, `scripts.<name>`): none
   left outside a rebuilt script's own comments.
-- In the skill files no line changes other than those. Check: `diff` each
-  `SKILL.md` under the assets' `.agents/skills/` against the file at the same
-  path in the result: every differing line is one that named a script. `cmp`
-  of every other file there is silent.
+- In the skill files no line changes other than those and the lines that show
+  the form of a pin. Check: `diff` each file under the assets'
+  `.agents/skills/` against the file at the same path in the result: every
+  differing line is one that named a script, or one that shows the pin form
+  (`[pins: ...]`, in `researching-references/SKILL.md` and its
+  `reference-template.md`). `cmp` of every other file there is silent.
 - Each rebuilt check is proven against the same cases. Check: for every test
   function in the tests listed above, the result has a Go test or a reported
   proof of the same case with the same expected outcome; `go test ./...`
