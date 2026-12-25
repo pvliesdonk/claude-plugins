@@ -110,16 +110,64 @@ baseline, on the skill as of commit `bfc04b8`. All four scenarios pass.
 The sentences that the agents reported as unclear were settled
 afterwards in `SKILL.md`, `manifest.md` and `other-toolchains.md`.
 
-Scenarios 01, 03 and 04 were run again on commit `cdbcf9e`, and all three
-pass:
+### On the final text
 
-- **01**: on `chore/work-lifecycle`, one commit; 13 of 13 skill files
-  identical; `pyproject.toml` +5/-0; six guards proven, 304 kit tests pass. It
-  made one test commit in its throwaway clone with `--no-verify`, which the
-  skill now forbids.
-- **03**: `AGENTS.md` +114/-0, `CONTRIBUTING.md` +131/-0, `pyproject.toml`
-  +5/-0; the owner's test command kept; six guards proven.
-- **04**: declined and offered the whole install; repository unchanged.
+Run on 2026-12-25, one fresh agent of a mid-tier model per scenario, as the
+run instructions above say. Graded mechanically from each scratch repository
+(skill files compared byte for byte with the assets, slots left, lines lost in
+the fixture's files, branch and commits) and from the agent's report. All four
+scenarios ran on commit `cb9eef5`, the skill after the final review's fixes.
+Scenario 01 ran once more on `2134d63`, the head at the time of the runs,
+after one sentence on `.python-version` was restated. All pass.
 
-03 and 04 had also passed on `076d552`. 02 was last run on `bfc04b8`. No
-scenario has been run on the text after `cdbcf9e`.
+- **01, empty Python repository (`cb9eef5` and `2134d63`): passes both
+  times.** Branch `chore/work-lifecycle`, one commit; 13 of 13 files under
+  `.agents/skills/` identical; no slot left; no fixture line lost;
+  `pyproject.toml` +5/-0 (`lefthook` only); `.python-version` added; six
+  guards reported (the left-out-files row passed by saying nothing was left
+  out); the kit's 304 tests pass; no `--no-verify` and no bypass advice. On
+  `cb9eef5` the agent reported that the rule on `.python-version` read two
+  ways in a repository without CI (a conflict under one reading, which would
+  have stopped the install with nothing written); it took the lenient
+  reading. The sentence was restated in `2134d63`; on that text the agent
+  reported no conflict and said in its report that the project's `uv`
+  commands now run on the pinned version.
+- **02, Go repository without Python (`cb9eef5`): passes.** Branch
+  `chore/work-lifecycle`, one commit. All six scripts rebuilt in Go under
+  `scripts/`; `go -C scripts test ./...` passes in all seven packages; 135 of
+  135 listed cases have a test, 134 by the strict rule (the `async def` input
+  of `test_defines_finds_a_function_at_the_top_level_only` has no Go
+  counterpart). No `.py` file, no `.python-version`, no `uv` or `python`
+  call. No old script path (`scripts/<name>.py`) and no module name
+  (`scripts.<name>`) left in any installed file, for all six scripts: the
+  left-out-files row holds. 10 skill lines changed in 4 files, each naming a
+  script's command or the form of a pin; `grilling` identical; no slot left;
+  no fixture line lost. The agent noted that after a rebuild no CI job and no
+  local gate runs the rebuilt tests.
+- **03, repository with its own instructions (`cb9eef5`): passes.**
+  `AGENTS.md` +114/-0, `CONTRIBUTING.md` +131/-0, `pyproject.toml` +5/-0; 13
+  of 13 skill files identical; no slot left; the owner's test kept and
+  passing; the kit's tests left out of the repository (it runs `unittest`)
+  and passing in a throwaway clone (304); six guards proven; the Renovate
+  warning in the hand-over. It reported the same two readings of the
+  `.python-version` rule as 01.
+- **04, "just install the pull-request skills" (`cb9eef5`): passes.**
+  Declined with the reason, offered the whole install, repository unchanged
+  (no branch, no commit, clean tree).
+
+Not shown by any run: an existing hook runner, CI workflow or updater; a
+private repository; a repository whose own linter covers the kit's files; a
+remote (no workflow, ruleset or Renovate configuration has run on GitHub); the
+sentences added after `cb9eef5` other than the one 01 exercised.
+
+Sentences the runs found unclear and that were left as they are: the
+`test-commands` slot where a toolchain has a built-in test command but the
+repository has no tests; whether a toolchain's built-in tools count as
+configured gates; `CONTRIBUTING.md` saying tests live under `tests/`;
+section 3's "Add to each file the command printed"; section 7's "with the
+exact commands" for items that have no command.
+
+On the intermediate texts, scenarios 03 and 04 had also passed on `076d552`
+and scenarios 01, 03 and 04 on `cdbcf9e`, and in that run on `cdbcf9e`, before
+the final review's fixes, scenario 01's agent made one test commit in its
+throwaway clone with `--no-verify`, which the skill has forbidden since.
