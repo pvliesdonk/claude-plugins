@@ -58,9 +58,10 @@ jobs:
 
   pr-title:
     name: Pull-request title
-    # A pull request is squash-merged and its title becomes the commit
-    # subject on main. A push to main has no title to check, so the job is
-    # skipped there; ci-success allows that by name.
+    # A squash merge makes the title the commit subject on main; an
+    # integration branch's final pull request, merged with a merge commit, is
+    # checked all the same. A push to main has no title to check, so the job
+    # is skipped there; ci-success allows that by name.
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

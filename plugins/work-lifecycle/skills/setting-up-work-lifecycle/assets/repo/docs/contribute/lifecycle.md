@@ -69,8 +69,9 @@ nothing blocks them, also when their answer ships as a pull request. The
   to date once, just before the owner merges: by the owner with GitHub's
   "Rebase Stack" button, or by the agent when asked. A clean rebase needs
   green CI and, when the agent pushes it, a new self-review record, but no
-  new hosted review. With an integration branch, `main` is merged in once,
-  before the final pull request merges (`docs/contribute/integration-branches.md`).
+  new hosted review. With an integration branch, `main` is merged in
+  before the final pull request merges, and earlier only to resolve a conflict
+  (`docs/contribute/integration-branches.md`).
 
 An issue is `ready`; a pull request is "ready for review". These are different
 things.

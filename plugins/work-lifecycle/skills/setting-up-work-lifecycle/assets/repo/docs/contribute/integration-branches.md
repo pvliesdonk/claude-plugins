@@ -28,12 +28,15 @@ rewrites every branch, with a CI run and a new self-review record for each.
 
 ## Running a stack or a milestone on an integration branch
 
-1. **Create the branch** from `main` and push it. Status checks are not
+1. **Create the branch** from `main`, on GitHub and not with `git push`: the
+   pre-push hook asks for a recorded self-review of every branch tip a push
+   sends, and the tip of `main` has none in a clone. Status checks are not
    enforced on branch creation.
 
     ```bash
-    git switch -c integration/<name> origin/main
-    git push -u origin integration/<name>
+    git fetch origin main
+    gh api repos/OWNER/REPO/git/refs -f ref=refs/heads/integration/<name> -f sha="$(git rev-parse origin/main)"
+    git fetch origin integration/<name>
     ```
 
 2. **Open the final pull request** as soon as the integration branch holds a
