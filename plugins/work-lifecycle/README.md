@@ -73,9 +73,10 @@ project. For tests, use the `test-practice` plugin.
 
 ## Other plugins in this catalogue
 
-- **`roadmapping`**: this plugin replaces it. The `roadmapping` skill
-  installed here works with the milestones, issues and pull requests of the
-  other eight.
+This plugin replaces the stand-alone `roadmapping` plugin, which the catalogue
+no longer carries: the `roadmapping` skill installed here works with the
+milestones, issues and pull requests of the other eight.
+
 - **`github-issues`**: still the one to use in a repository without this kit,
   for writing and triaging issues. In a repository with it, the installed
   `AGENTS.md` tells agents to use `filing-issues`.
