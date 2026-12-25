@@ -1,6 +1,6 @@
 # Design: the `work-lifecycle` plugin
 
-Date: 2026-12-25. Status: draft for the owner's approval; a builder's read-through and the owner's decision to include integration branches and the owner's answers to its questions are folded in.
+Date: 2026-12-25. Status: approved by the owner on 2026-12-25. The plan that builds it: `docs/superpowers/plans/2026-12-25-work-lifecycle-plugin.md`.
 
 **[owner]** marks what the owner decided in the design discussion. Everything
 else is the agent's proposal; "Calls for the owner to check" lists the ones
