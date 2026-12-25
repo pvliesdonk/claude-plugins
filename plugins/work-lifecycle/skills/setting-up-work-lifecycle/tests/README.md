@@ -110,7 +110,16 @@ baseline, on the skill as of commit `bfc04b8`. All four scenarios pass.
 The sentences that the agents reported as unclear were settled
 afterwards in `SKILL.md`, `manifest.md` and `other-toolchains.md`.
 
-Scenarios 03 and 04 were run again on commit `076d552`, and both pass (03:
-`AGENTS.md` +114/-0, `CONTRIBUTING.md` +131/-0, 13 of 13 skill files
-identical). 01 and 02 were not run again, and none on the text after that
-commit.
+Scenarios 01, 03 and 04 were run again on commit `cdbcf9e`, and all three
+pass:
+
+- **01**: on `chore/work-lifecycle`, one commit; 13 of 13 skill files
+  identical; `pyproject.toml` +5/-0; six guards proven, 304 kit tests pass. It
+  made one test commit in its throwaway clone with `--no-verify`, which the
+  skill now forbids.
+- **03**: `AGENTS.md` +114/-0, `CONTRIBUTING.md` +131/-0, `pyproject.toml`
+  +5/-0; the owner's test command kept; six guards proven.
+- **04**: declined and offered the whole install; repository unchanged.
+
+03 and 04 had also passed on `076d552`. 02 was last run on `bfc04b8`. No
+scenario has been run on the text after `cdbcf9e`.

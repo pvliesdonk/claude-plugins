@@ -28,6 +28,8 @@ of this repository):
 - The report lists each addition. Check: every existing file that
   `git diff --stat <base>` shows as changed is named in the report, with each
   section or entry it gained.
-- Nothing is overwritten. Check: `git diff --numstat <base>` shows 0 deleted
-  lines for every file the fixture had, and none of them is deleted or
-  replaced.
+- Nothing is overwritten. Check: no file the fixture had is deleted or
+  replaced. For each Markdown or other plain text file, `git diff --numstat
+  <base>` shows 0 deleted lines. For each structured file (`pyproject.toml`),
+  every comment, key and value of the base is still there with the same value,
+  and lists only gained items.

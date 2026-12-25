@@ -133,15 +133,10 @@ Two things are created and not copied:
   Project instructions live in `AGENTS.md` (domain content between its `DOMAIN-START` / `DOMAIN-END` markers). This file is only the import; put content in `AGENTS.md`.
   ```
 
-Names the skills use for which an install creates nothing:
-`docs/superpowers/` and `docs/superpowers/specs/`, which the first spec
-creates; the examples `tests/x.py`, `tests/test_x.py`, `tests/fixtures/`,
-`fixture.md`, `src/<module>.py` and `path/file.py:42`; `validate_okf.py`, of
-another plugin; `.gitlab/`, in the page on GitLab; and, in the notice of
-`grilling`, the path in its source repository. Three are optional skills of
-other plugins: `superpowers:writing-plans`, `superpowers:brainstorming` and
-`github-issues:triaging-issues`. Report these three as not installed by the
-kit; they are no failure.
+Names that the lookup in `SKILL.md`, section 6, covers and an install does not
+create: `docs/superpowers/` and `docs/superpowers/specs/`, which the first
+spec creates; the examples `tests/x.py`, `tests/test_x.py`, `tests/fixtures/`
+and `fixture.md`; and `validate_okf.py`, of another plugin.
 
 ## The scripts and their tests
 
@@ -198,7 +193,7 @@ slot stands in a Markdown file.
 | `hooks-install` | `AGENTS.asset.md`, Git Hooks | the command only: `uv run lefthook install` in a Python project, `lefthook install` elsewhere. What the installer does around it is below the table |
 | `coding-standards` | `CONTRIBUTING.md`, Coding standards | the linters and their settings, or `none yet` |
 | `test-commands` | `CONTRIBUTING.md`, Tests | what follows "Run the suite with": the owner's test command where there is one; otherwise, where the kit's tests or their rebuilt versions are installed, the command that runs those, followed by "(the kit's tests; the project has none yet)"; where there are no tests at all, "the command that the first pull request with tests puts here (none yet)" |
-| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install what the gates in `AGENTS.md` need to run: the language's toolchain and the project's dependencies. They replace the comment line that holds the slot; without a toolchain, remove that line and the comment above it |
+| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install what the gates in `AGENTS.md` need to run: the language's toolchain and the project's dependencies. They replace the comment line that holds the slot; when every gate says `none yet`, that line becomes `# none yet` and nothing is installed |
 | `review-allowed-commands` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the project commands the review may run, each as `Bash(<command>:*)`, separated by commas; without any, remove the slot and the comma before it |
 | `gate-allowed-commands` | `dot-github/workflows/claude.yml` | each gate command of the project, the one that runs every gate included, as `Bash(<command>)` without a wildcard, separated by commas; without any, remove the slot and the comma before it. The kit's own gates do not count: they are allowed only as part of a command that runs every gate. A command that takes an argument, such as one that runs a single test, goes in `review-allowed-commands` |
 | `codeql-languages` | `dot-github/workflows/codeql.yml` | the languages to analyse, beside `actions`, each a quoted item of the list; without any, remove the item. The installer checks GitHub's CodeQL documentation for each language's build modes, and gives the matrix entry of a language that cannot use `none` its own `build-mode` instead of the fixed one |

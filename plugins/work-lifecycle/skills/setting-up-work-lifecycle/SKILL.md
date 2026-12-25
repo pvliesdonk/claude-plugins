@@ -86,7 +86,8 @@ the session was given one.
   named `CI` or a Renovate configuration the owner keeps, add the kit's
   entries to that file and delete the kit's copy. Every installed place that
   names the kit's path then names the owner's.
-- Add to each file it printed, and to each such file:
+- Add to each file the command printed, and to each owner's file of the same
+  role:
   - Put the kit's sections after the owner's last line, in the kit's order and
     with the kit's wording. Leave out the kit's own title, and with it the
     title and description slots of `AGENTS.md`. In another file where text
@@ -99,13 +100,15 @@ the session was given one.
     to, as the kit's hooks in an existing `lefthook.yml`.
   - Never retitle, reorder, merge or reformat what is there, and never put a
     kit command in place of the owner's.
-- Check every file that existed against the commit the branch started from,
-  and restore what is missing:
+- Check every file that existed, now and again after section 5, against the
+  commit the branch started from, and restore what is missing:
   - Markdown and other plain text: `git diff --numstat <commit>` shows 0
     deleted lines.
-  - YAML, TOML, JSON and lock files: compare the parsed content, since adding
-    an entry can rewrite the line before it. Every key and value that was
-    there is still there with the same value, and lists only gain items.
+  - YAML, TOML, JSON and lock files: every comment that was there is still
+    there. In the parsed content, every key and value is still there with the
+    same value, and lists only gain items. Add entries by editing the text in
+    place or with the dependency manager's own command, never by loading the
+    file and writing it back from a parser, which drops the comments.
 
 ## 4. Fill the fact slots
 
@@ -150,16 +153,31 @@ own rules for messages.
 A guard you have not seen refuse something is not installed. Work in a
 throwaway clone in a scratch directory, with its `origin` set to a new bare
 repository there, so that nothing reaches GitHub or stays in the owner's tree.
-Name the rebuilt command where a script was rebuilt.
+Name the rebuilt command where a script was rebuilt. No proof uses
+`--no-verify` or another way round a hook; the clone's test commits follow the
+repository's rules like any other.
 
 | Guard | Do | Must happen |
 |---|---|---|
 | Self-review hook | run the `hooks-install` command in the clone, then `git push origin HEAD` | refused with "no recorded self-review" |
 | Pull-request title | `uv run python -m scripts.check_pr_title "Update things"` | exit 1 |
-| Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, naming that page only |
+| Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, with an error for that page only |
 | Merge method | merge a branch `feat/x` with `git merge --no-ff`; put a stub `gh` first on `PATH` that prints `[{"head":{"ref":"feat/x","repo":{"full_name":"o/r"}}}]`; then `REPO=o/r uv run python -m scripts.check_merge_method <commit before the merge> HEAD` | exit 1, "merge commit from `feat/x`" |
-| Names in the skills | look up every path, label, command and skill that a file in `.agents/skills/` names: paths in the tree, labels in `.github/labels.toml`, skills in `.claude/skills/`; a command exists when it starts, as below the table. A placeholder (`<...>`), a glob or a git ref is no name to look up | each exists, apart from the names the manifest lists |
+| Names in the skills | look up the names in `.agents/skills/` that the list below defines | each resolves, apart from the few the manifest lists |
 | Fact slots | `git grep -n '@@FILL:'` | no output |
+
+These names are looked up, and nothing else:
+
+- a path that starts with a directory or file of the installed tree: it
+  exists;
+- a bare file name, such as `ci.yml`: a file of that name is somewhere in the
+  installed tree;
+- a word in backticks that the text calls a label on GitHub: it is in
+  `.github/labels.toml`;
+- a skill named without a plugin prefix: `.agents/skills/<name>/SKILL.md`
+  exists;
+- a command that runs one of the repository's own scripts: it starts, as the
+  next table shows.
 
 Start each script without real input, which shows that its command works:
 
