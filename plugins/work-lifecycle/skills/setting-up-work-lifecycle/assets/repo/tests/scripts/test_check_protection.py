@@ -224,7 +224,7 @@ def test_every_required_check_is_the_name_of_a_job_in_ci() -> None:
         for check in rule["parameters"]["required_status_checks"]
     ]
 
-    assert required == ["CI Success"]
+    assert set(required) == {"CI Success"}
     assert set(required) <= job_names
 
 

@@ -67,7 +67,7 @@ Every PR closes or references at least one issue: create the issue first when no
 
 Before coding, check the issue and size the change with the `shipping-prs` skill. Open every PR as a draft, and follow that skill until the PR is settled; the owner merges.
 
-Open no pull request beside another open one unless the two form a stack (the `stacking-prs` skill): `main` requires a branch up to date with it, so each merge sends every other open pull request back for an update and a fresh CI run. Renovate's pull requests are the exception; Renovate updates its own branches.
+Open no pull request beside another open one unless the two form a stack (the `stacking-prs` skill) or one is an integration branch's final pull request (`docs/contribute/integration-branches.md`): `main` requires a branch up to date with it, so each merge sends every other open pull request back for an update and a fresh CI run. Renovate's pull requests are the exception; Renovate updates its own branches.
 
 An update whose registry gives no publish date is never taken by Renovate on its own. It waits on the Dependency Dashboard under "Pending Status Checks", where it looks like one still under its three-day age, until the owner ticks it there. Leave it to the owner: do not tick it, and do not set `minimumReleaseAgeBehaviour` to let such updates through.
 

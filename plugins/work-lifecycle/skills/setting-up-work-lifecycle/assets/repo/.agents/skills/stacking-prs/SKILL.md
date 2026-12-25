@@ -8,9 +8,11 @@ description: >-
 
 A stack is a chain of dependent pull requests, each based on the branch of the one below it, that GitHub lists as one stack and the owner merges at once. Chained bases alone are not a stack: until the chain is linked, each PR above the bottom one merges into the branch below it, not into `main` (`docs/design/reference/github-stacks.md`).
 
+Build a stack planned at more than three PRs, or one for a milestone whose features must reach `main` together, on an integration branch instead of `main`: every PR in it then writes `Refs`, not `Closes` (`docs/contribute/integration-branches.md`).
+
 ## 1. Plan the stack before the first edit
 
-- Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` for the bottom PR, the branch below for every other.
+- Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` or the integration branch the plan names for the bottom PR, the branch below for every other.
 - Size each PR by the `shipping-prs` skill's "Size the change before coding" step.
 - End every PR's section with this task: pass the gates in `AGENTS.md`, run the `self-reviewing` skill against the PR's base, fix or justify every finding, push, open the PR as a draft with the section's base, add it to the stack from the second PR on (step 3), and take it through the `shipping-prs` skill, steps 5 and 6, until it is settled.
 - Mark a section done in the plan once its PR is settled. After a compaction, re-read the plan and resume at the first section not done.
@@ -20,7 +22,7 @@ A stack is a chain of dependent pull requests, each based on the branch of the o
 - Create a PR's branch only when the PR below is settled (the `shipping-prs` skill, step 6), and branch it from that PR's pushed branch. While the hosted review or CI below still runs, wait: start no work on the next PR, on a local branch either.
 - With one subagent per PR, the same gate holds. The session that started them keeps the plan, waits for CI and the hosted review, sends each finding to the subagent that built that PR, and starts the next subagent once the PR is settled.
 - Run the `self-reviewing` skill on each PR against its own base. A plan executor's own review step does not replace it, and one review over the whole stack is not a review of any PR in it.
-- Write `Stacked on #<PR below>` in each PR body. Close each issue from the PR that completes it, and write `Refs #<issue>` in the PRs before that one.
+- Write `Stacked on #<PR below>` in each PR body. Close each issue from the PR that completes it (on an integration branch, from the final PR, with `Refs #<issue>` in every PR of the stack), and write `Refs #<issue>` in the PRs before that one.
 - When a lower PR needs a change, commit it on that PR's branch, restack (step 4), and run `self-reviewing` again on each PR above before you push it: the `self-review` hook keys its record by commit, and a restack rewrites every commit above.
 
 ## 3. Make the chain a GitHub stack
@@ -48,11 +50,11 @@ When a lower PR's branch gained commits, restack with `gh stack rebase --no-trun
 
 Then push each restacked branch, bottom first, each after its `self-reviewing` run: `git push --force-with-lease origin <branch>`.
 
-When `main` moved, leave the stack as it is until every PR in it is settled (step 5).
+When `main` moved, leave the stack as it is until every PR in it is settled (step 5). A stack on an integration branch is not restacked when `main` moves, in step 5 either.
 
 ### Recovery
 
-After a partial merge GitHub points the lowest open PR at `main` and rebases the rest itself. Check that PR's base and commits first, and use these commands only when it did not. From the top branch of the stack:
+After a partial merge GitHub points the lowest open PR at `main` and rebases the rest itself. Check that PR's base and commits first, and use these commands only when it did not. On an integration branch, `integration/<name>` stands for `main` in this section. From the top branch of the stack:
 
 ```bash
 git fetch origin
