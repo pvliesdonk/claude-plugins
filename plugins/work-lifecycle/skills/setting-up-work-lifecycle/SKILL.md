@@ -71,7 +71,11 @@ the session was given one.
 - Create the `.claude/skills/` symlinks and `CLAUDE.md` as the manifest says.
 - Add to each file it printed:
   - Put the kit's sections after the owner's last line, in the kit's order and
-    with the kit's wording. Leave out the kit's own title.
+    with the kit's wording. Leave out the kit's own title, and with it the
+    title and description slots of `AGENTS.md`. In another file where text
+    stands between the title and the kit's first heading, as in
+    `CONTRIBUTING.md`, keep the title, as a heading at the level of the kit's
+    sections, so that the text does not join the owner's last section.
   - Where the owner has a section with the same heading, put the kit's lines
     at the end of that section.
   - Never retitle, reorder, merge or reformat what is there, and never put a
@@ -99,13 +103,14 @@ Each `@@FILL:<name>@@` is a fact about this repository.
   of a skill changes.
 - **The kit's tests.** The manifest, "The scripts and their tests", says when
   they are installed and what pytest needs to run them.
-- **Hooks.** The runner is lefthook, in every language. Make it findable when
-  git runs the hook, as the `hooks-install` slot says, and run its install
-  command in this clone; a hook that cannot find lefthook lets every push
-  through. In a Python project, `lefthook` as a development dependency is the
-  one tool the install adds; commit the lock file with it. Elsewhere, put
-  lefthook in a scratch directory for the proofs, and leave installing it on
-  the machine to the owner's list.
+- **Hooks.** The runner is lefthook, in every language. It must be findable
+  when git runs the hook; a hook that cannot find it lets every push through.
+  - In a Python project, add `lefthook` to the development dependencies, the
+    one tool the install adds, commit the lock file with it, and run the
+    `hooks-install` command in the owner's clone.
+  - Elsewhere, run that command in the owner's clone only when lefthook is
+    already on the machine. Otherwise put lefthook in a scratch directory for
+    the proofs, and leave the installation to the owner's list.
 - **CI.** The kit's jobs run in a workflow named `CI`, and `CI Success` needs
   each of them. The project adds its own test and lint jobs later; add none.
 
@@ -126,8 +131,15 @@ Name the rebuilt command where a script was rebuilt.
 | Pull-request title | `uv run python -m scripts.check_pr_title "Update things"` | exit 1 |
 | Reference pages | add a page without frontmatter to `docs/design/reference/`, then `uv run scripts/check_references.py` | exit 1, naming that page only |
 | Merge method | merge a branch `feat/x` with `git merge --no-ff`; put a stub `gh` first on `PATH` that prints `[{"head":{"ref":"feat/x","repo":{"full_name":"o/r"}}}]`; then `REPO=o/r uv run python -m scripts.check_merge_method <commit before the merge> HEAD` | exit 1, "merge commit from `feat/x`" |
-| Names in the skills | look up every path, label, command and skill that a file in `.agents/skills/` names: paths in the tree, labels in `.github/labels.toml`, skills in `.claude/skills/`; run each script command once | each exists, apart from the names the manifest lists |
+| Names in the skills | look up every path, label, command and skill that a file in `.agents/skills/` names: paths in the tree, labels in `.github/labels.toml`, skills in `.claude/skills/`; start each script as below the table | each exists, apart from the names the manifest lists |
 | Fact slots | `git grep -n '@@FILL:'` | no output |
+
+Start each script without real input, which shows that its command works. With
+`--help`, `check_self_review`, `check_references`, `labels` and
+`check_merge_method` print their usage and exit 0. `check_pr_title` takes no
+options: without an argument it prints its usage and exits 2.
+`check_protection` has no usage: with `< /dev/null` it says that the live
+state is not JSON and exits 2.
 
 Run the kit's tests in the clone too, with the manifest's command, copying
 them there first where they were left out; for rebuilt scripts, run the
@@ -143,11 +155,16 @@ Only the owner can do these; put them in the report with the exact commands:
 - add the repository secret `RELEASE_TOKEN`, a repository admin's token, which
   `protection.yml` needs, and `CLAUDE_CODE_OAUTH_TOKEN`, which the hosted
   review needs;
+- add the project's test job to `CI Success` before installing the Renovate
+  app. `renovate.json5` lets minor, patch, digest and pin updates and the
+  weekly lock file refresh merge themselves once `CI Success` passes, and in a
+  fresh install that runs none of the project's tests;
 - install the Claude GitHub App and the Renovate app;
 - apply protection the first time: once the install is on `main` and
   `RELEASE_TOKEN` is there, run the `Repository protection` workflow;
-- install lefthook on the machine and run the `hooks-install` command, in
-  every clone.
+- make the hooks work in every clone: in a Python project, sync the
+  development dependencies, then run the `hooks-install` command; elsewhere,
+  install lefthook on the machine first, then run that command.
 
 ## 8. Hand over
 

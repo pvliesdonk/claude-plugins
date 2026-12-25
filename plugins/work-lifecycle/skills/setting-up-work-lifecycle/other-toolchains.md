@@ -24,6 +24,11 @@ and the cases that prove a rebuilt version.
   `check_`, `scripts.labels`, `labels.py`, `test_`, `python` and `uv`. In the
   workflows, replace the steps that set up `uv` with ones that set up the
   repository's toolchain, each action pinned by commit as its neighbours are.
+- Outside the skills, a line that names `uv` or Python as the way to run a kit
+  script or lefthook changes too, comments included, such as the
+  `uv run lefthook` clause in the comment of `lefthook.yml`. Example wording
+  about a project's own tools stays, such as "`mypy` on one file" in
+  `REVIEW.md`.
 - Change no other line of a skill. Wording that merely sounds like Python
   (`docstring`, `# noqa`, `path/file.py:42`) stays: it is example text, and
   the skills stay the same in every repository. The one exception is the form
@@ -46,18 +51,19 @@ does not have is reported by name with the reason, and counts as not proven.
   git gives a pre-push hook: one line per ref, `<local ref> <local sha>
   <remote ref> <remote sha>`.
 - **Checks**, with `--record`: the report has a line `## Self-review
-  <base>..<head>`, both names of 7 to 64 hexadecimal digits, and `HEAD`
-  starts with `<head>`. It then writes the report to
-  `self-review/<full sha>.md` in the git common directory, which every
-  worktree of the clone shares.
+  <base>..<head>`, both names of 7 to 64 lower-case hexadecimal digits, and
+  `HEAD` starts with the `<head>` of the first such line. It then writes the
+  report to `self-review/<full sha>.md` in the git common directory, which
+  every worktree of the clone shares.
 - **Checks**, with `--hook`: the pushed commit of every branch has such a
   file. A deleted ref (a local sha of zeros) and a remote ref outside
   `refs/heads/` need none. The local ref may contain a space, so split each
   line from the right. Object names have 40 or 64 digits.
 - **Prints**: on recording, one line with the first 12 digits of the commit.
-  On refusing, one line per unreviewed branch, then how to get a record and
-  the hint `LEFTHOOK_EXCLUDE=self-review git push`. Every line of its own
-  starts with `self-review: `.
+  On refusing a push, one line per unreviewed branch, then two lines without a
+  prefix: how to get a record, and the hint
+  `LEFTHOOK_EXCLUDE=self-review git push`. Its other lines start with
+  `self-review: `, except the usage and error of wrong options.
 - **Exits**: 0 when recorded or when every branch has a record; 1 when the
   report or the push is refused, a line is malformed, or git fails; 2 when
   the options are wrong or stdin is a terminal.
@@ -100,32 +106,36 @@ The whole script, against a real repository:
   `.agents/skills/researching-references/SKILL.md` and
   `docs/design/reference/index.md`.
 - **Reads**: the options `--root` (default `docs/design/reference`),
-  `--repo-root` (where the paths of pins start, default the working
-  directory), `--strict` and `--quiet`; the files directly in the root whose
-  names end in `.md`; and the test files that pins name. It needs a YAML
-  parser and a CommonMark parser.
+  `--repo-root` (where the paths of pins start, default the working directory),
+  `--strict` and `--quiet`; `index.md` and `log.md` in the root, and as pages
+  the other entries directly in it whose names end in `.md` in any letter case;
+  and the test files that pins name. It needs a YAML parser and a CommonMark
+  parser.
 - **Checks the bundle**: the directory exists; `index.md` has
   `okf_version: "0.3"`, a text and not a number, in its frontmatter; every
   `## ` line of `log.md`, if that file exists, is a date `YYYY-MM-DD`.
+- **Checks each page as a file**: a regular file, readable, UTF-8, with `.md`
+  in lower case.
 - **Checks each page's frontmatter**: a YAML mapping without a repeated key;
-  every required key has a value; `type` is `Reference`; the text keys are
-  text and not blank; `generated` and each entry of `verified` have an actor
-  in `by` and a timestamp in `at`; `stale_after` is a timestamp; `status` is
-  one of three values, and `deprecated` and `superseded_by` need each other;
-  `sources` is a non-empty list whose entries have a unique `id`, a
-  `resource` and an `accessed` date. A timestamp is a calendar date or an RFC
-  3339 date-time with an offset, and is checked as written, before any YAML
-  timestamp type changes it.
+  every required key has a value; `type` is `Reference`; the text keys are text
+  and not blank; `generated` and each entry of `verified`, when present, have
+  an actor in `by` and a timestamp in `at`; `stale_after` is a timestamp;
+  `status`, when present, is one of three values, and `deprecated` and
+  `superseded_by` need each other; `sources` is a non-empty list whose entries
+  have a unique `id`, a `resource` and an `accessed` date. A timestamp is a
+  calendar date or an RFC 3339 date-time with an offset, and is checked as
+  written, before any YAML timestamp type changes it.
 - **Checks each page's body**: `[source: id]` names a declared source,
   `[observed: how]` says how, and `[pins: ...]` names a test that exists.
   Markers count only in the plain text a CommonMark parser yields, never in
   code, HTML or link definitions. The comment at the top of the Python script
-  has the full rules.
-- **Prints**: per page on stdout, unless `--quiet`, its status, trust tier,
-  `generated` and `stale_after`, with `RE-RESEARCH` once `stale_after` has
-  come; per finding on stderr, the path and what is wrong.
-- **Exits**: 0 without findings, 1 with any. A stale page is a finding only
-  with `--strict`.
+  gives these rules in more detail.
+- **Prints**: on stdout, unless `--quiet`, one line per page whose frontmatter
+  can be read: its status, trust tier, the `at` of `generated` and
+  `stale_after`, with `RE-RESEARCH` once `stale_after` has come, unless the
+  page is deprecated; per finding on stderr, the path and what is wrong.
+- **Exits**: 0 without findings, 1 with any, 2 when the options are wrong. A
+  stale page is a finding only with `--strict`.
 
 The form of a pin is the rebuilt checker's to define for the repository's
 test framework: a test file and the name of a test in it. Change with it:
@@ -259,9 +269,10 @@ Cases in `tests/scripts/test_check_pr_title.py` (9):
   item, which takes a maximum matching and not a first fit. Rulesets are
   matched by name. A ruleset that is not applied, and a live one that no file
   names, are differences.
-- **Prints**: one line per difference on stderr, with the place, the expected
-  value and the value found; on a match, one line on stdout with the number
-  of rulesets.
+- **Prints**: one line per difference on stderr, with its place and, for a
+  value that differs, the expected value and the value found; on a match, one
+  line on stdout with the number of ruleset files; when something cannot be
+  used, one line on stderr with the reason.
 - **Exits**: 0 on a match, 1 on a difference, 2 when a file or the live state
   cannot be used.
 
@@ -292,16 +303,17 @@ Cases in `tests/scripts/test_check_protection.py` (18):
   it and its test.
 - **Reads**: an optional path to a TOML file, default `.github/labels.toml`,
   with one `[[label]]` table per label.
-- **Checks**: each label has a non-empty `name`, `color` and `description`;
-  the colour is six lower-case hexadecimal digits; the description has at
-  most 100 characters; no two names are equal when letter case is ignored.
+- **Checks**: there is at least one label; each has a `name`, `color` and
+  `description` that is text and not blank; the colour is six lower-case
+  hexadecimal digits; the description has at most 100 characters; no two names
+  are equal when letter case is ignored.
 - **Prints**: per label, in the file's order, one line
   `gh label create <name> --color <color> --description <description>
   --force`, each field quoted for a POSIX shell. It prints only, and changes
   nothing on GitHub.
 - **Exits**: 0 when the commands are printed; 2, with the path and the reason
   on stderr and nothing on stdout, when the file cannot be read or is
-  malformed.
+  malformed, and also when the arguments are wrong.
 
 Cases in `tests/scripts/test_labels.py` (8):
 
@@ -324,12 +336,14 @@ Cases in `tests/scripts/test_labels.py` (8):
   push; the environment variable `REPO`, as `owner/name`; the commits through
   `git`; the pull requests of a commit through
   `gh api repos/<REPO>/commits/<sha>/pulls`.
-- **Checks**: each merge commit on the first-parent line of the push belongs
-  to a pull request whose source branch starts with `integration/` and lies
-  in the same repository, not in a fork. A `before` of zeros means that the
-  push created the branch; then only the `after` commit is looked at.
+- **Checks**: each merge commit on the first-parent line of the push belongs to
+  a pull request (the first one `gh` lists) whose source branch starts with
+  `integration/` and lies in the same repository, not in a fork. A `before` of
+  zeros means that the push created the branch; then only the `after` commit is
+  looked at.
 - **Prints**: one line per wrong merge commit on stderr, with its first seven
-  digits, the branch it came from and the rule, after `merge-method: `.
+  digits, the branch it came from or that it belongs to no pull request, and
+  the rule, after `merge-method: `.
 - **Exits**: 0 without a wrong merge commit; 1 with one, or when `git` or
   `gh` fails; 2 when an argument or `REPO` is missing.
 
