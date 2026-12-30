@@ -44,6 +44,7 @@ scripts/check_pr_title.py
 .agents/skills/stacking-prs/SKILL.md
 docs/design/reference/github-stacks.md
 docs/contribute/integration-branches.md
+docs/design/reference/github-integration-branches.md
 .github/rulesets/protect-integration-branches.json
 scripts/check_merge_method.py
 # self-reviewing

@@ -30,10 +30,11 @@ Where this skill and `CONTRIBUTING.md` disagree, the file wins.
 ### 2. Check that the issue can start
 
 A feature, a bug or decay starts only from an issue labelled `ready` whose
-blockers are closed, or settled lower in the same stack, or merged into the
-integration branch the work belongs to. Without the label,
-invoke the `refining` skill first. A research or refinement issue needs no
-label. The states: `docs/contribute/lifecycle.md`.
+blockers are closed, or settled lower in the same stack (with one subagent
+per PR, self-reviewed and pushed directly below), or merged into the
+integration branch the work belongs to. Without the label, invoke the
+`refining` skill first. A research or refinement issue needs no label. The
+states: `docs/contribute/lifecycle.md`.
 
 ### 3. Size the change before coding
 
@@ -61,11 +62,12 @@ answered in this order, with different remedies:
   caller) counts as one file. A sixth file for one behaviour means the
   behaviour is bigger than one PR.
 - **Past either limit**, plan several PRs for the same issue, each
-  passing both tests: `Refs #N` on each, `Closes #N` on the last
-  (on an integration branch, on the final PR). Never
+  passing both tests: `Refs #N` on each, `Closes #N` on the last. Never
   ship the work of several issues in one PR.
-- **One PR at a time.** Start the next one only when the current one is
-  settled (step 6). The `stacking-prs` skill runs a stack.
+- **One PR at a time.** Take the current PR to settled (step 6) before you
+  start the next; `AGENTS.md`, "PR Discipline", has the reasons and what
+  holds with a subagent per PR. The `stacking-prs` skill runs a stack, and
+  says when the next PR of one may start and be pushed.
 - **The line count is the backstop.** Count the changed lines in the files
   the file test counts, so tests, docs and reference pages stay out of it.
   Past 400, check the diff against the one-behaviour test and say in the
@@ -80,17 +82,20 @@ The numbers and their sources: `docs/design/reference/pull-request-size.md`.
 ### 4. Open the pull request as a draft
 
 Open the PR in the same repo as its issue, always as a draft, then follow
-`CONTRIBUTING.md`'s "Pull requests" section: pass the gates and run the
-`self-reviewing` skill first, and fill every section of the PR template.
+`CONTRIBUTING.md`'s "Pull requests" section: first run the gates and the
+`self-reviewing` skill that `AGENTS.md`, "Hard PR Acceptance Gates", asks of
+the push, and fill every section of the PR template.
 
-Pick the base branch before creating the PR: when the stack or milestone the
-work belongs to runs on an integration branch (the plan or the milestone's
-refinement issue names `integration/<name>`), pass
-`--base integration/<name>` (in a stack, for the bottom PR) and write
-`Refs #N` in the body instead of `Closes #N`, which does nothing on a
-non-default base. The final `integration/<name>` →
-`main` PR carries every `Closes` line and is merged with a merge commit;
-`docs/contribute/integration-branches.md` has the whole workflow.
+Pick the base branch before creating the PR: when the work belongs to a
+stack, a milestone or a feature of several PRs that runs on an integration
+branch (`AGENTS.md`, "PR Discipline", says when), pass
+`--base integration/<name>` (in a stack, for the bottom PR). The plan or the
+milestone's refinement issue names the branch.
+Write `Closes #N` and `Refs #N` as in a PR to `main`; the issue
+stays open until the branch reaches `main`. The final
+`integration/<name>` → `main` PR lists every `Closes` line as well and is
+merged with a merge commit; `docs/contribute/integration-branches.md` has the
+whole workflow.
 
 ### 5. Mark it ready for review
 
@@ -99,22 +104,40 @@ ready for review without asking. That starts the hosted review.
 
 ### 6. Stay with it until it is settled
 
-A PR is settled when every finding of the hosted review is fixed or answered
-and CI is green on the latest commit.
+A PR is settled when every finding of the hosted review but the nits is fixed
+or answered and CI is green on the latest commit.
 
-- **Wait for the hosted review**, then fix or answer every finding in a
-  reply, nits included. A fix goes through the gates and the
-  `self-reviewing` skill again.
+- **Wait for the hosted review**, then fix each action or answer it in a
+  reply. Pass each Decay issue it proposes under `Pre-existing` on to the
+  owner, which needs no push. A fix is a push like any other: `AGENTS.md`,
+  "Hard PR Acceptance Gates", says what it needs first.
+- **Never push for nits alone**, because each push costs a CI run and, in a
+  stack, a restack of every PR above. When the review lists only nits, leave
+  them, without a reply. When an action needs a push, take along the nits you
+  agree with.
 - **Expect `Ready to merge` at once.** The hosted review is not a second
   opinion: `Actions required` means the self-review missed something.
 - **One hosted review per PR.** Ask for another, with an `@claude` mention,
   only when your fixes change behaviour the first one did not see.
-- **When no hosted review comes**, because its run failed or the PR changes
-  the review workflow itself, say so on the PR. It is then settled once CI is
-  green.
+- **When no hosted review comes**, because its run could not complete (for
+  lack of credit, a failed sign-in) or the PR changes the review workflow
+  itself, the review job ends green and says so in a comment on the PR; say
+  so yourself where that comment is missing. The PR is then settled once CI
+  is green, and the owner merges it, also into an `integration/` branch.
+- **A PR from an `integration/` or `sync/` branch gets no hosted review.** It
+  is settled on green CI and on the self-review
+  `docs/contribute/integration-branches.md` describes for it.
 
-Once it is settled, tell the owner, or start the next PR of the stack. Never
-merge a PR and never enable auto-merge: the owner merges.
+Once it is settled:
+
+- **In a stack with a PR still to build or settle**, go on with the stack (the
+  `stacking-prs` skill, step 2) and merge none of it yet.
+- **A single PR into an `integration/` branch, or a finished stack whose
+  bottom PR targets one**: merge it yourself
+  (`docs/contribute/integration-branches.md`, step 3).
+- **A single PR into `main`, or a finished stack whose bottom PR targets
+  it**: tell the owner, who merges. Never merge into `main`, and never enable
+  auto-merge on any PR.
 
 ### 7. Identify yourself on every post
 

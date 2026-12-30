@@ -33,6 +33,10 @@ sources:
     title: "GitHub Stacked PRs: Merge API"
     resource: https://github.com/github/gh-stack/blob/80b6d6e910cc1b7eaa26b961d7721ade21084fed/docs/src/content/docs/reference/merge-api.md
     accessed: 2026-12-22
+  - id: rest-description
+    title: "GitHub's OpenAPI description of its REST API"
+    resource: https://github.com/github/rest-api-description/blob/969698b2f8d0d511d3ed208a3868d0772d4f5df6/descriptions/api.github.com/api.github.com.json
+    accessed: 2026-12-30
   - id: cli
     title: "GitHub Stacked PRs: CLI reference"
     resource: https://github.com/github/gh-stack/blob/80b6d6e910cc1b7eaa26b961d7721ade21084fed/docs/src/content/docs/reference/cli.md
@@ -65,7 +69,7 @@ The documentation read here is the source of the `gh-stack` documentation site, 
 
 - Covers: how a chain becomes a stack, the REST calls, what the extension's commands do, merging, rebasing and CI.
 - Does not cover: local work with `gh stack` (adding, moving and reordering layers), webhooks, merge queues, which `main` does not use.
-- Depended on by: `.agents/skills/stacking-prs/SKILL.md`.
+- Depended on by: `.agents/skills/stacking-prs/SKILL.md`, `docs/contribute/integration-branches.md`.
 - Not pinned: no test here can open or merge a pull request.
 
 ## Claims
@@ -90,6 +94,7 @@ The documentation read here is the source of the `gh-stack` documentation site, 
 - `gh stack submit --auto` pushes every active branch of the stack it tracks locally, opens a draft for each branch without a pull request, and links them. [source: cli] The title is the commit's subject when the branch has one commit, otherwise words made from the branch's name. The body is the repository's pull-request template, unfilled, when there is one. [source: submit-go]
 - `gh stack submit --open` opens new pull requests as ready for review, and marks existing drafts in the stack ready too. [source: cli] [source: submit-go] Without `--auto`, in an interactive terminal, the editor also starts each new pull request as ready for review. [source: cli]
 - `gh stack link A B C` links existing pull requests or branches without local tracking. It opens drafts for branches without one, pushes the branches it is given, corrects bases that do not match the chain, and only ever adds to a stack. [source: cli] It refuses a pull request that is merged, closed, queued or set to auto-merge. [source: link-go]
+- **`gh stack link` moves the bottom pull request to the default branch unless `--base` names another.** It sets the base of the first pull request it is given to `--base`, or without the flag to the repository's default branch, also when that pull request is open with another base. [source: link-go] Given a stack's number first, it ignores `--base` and leaves the bases already in the stack as they are. [source: link-go] `gh stack init` takes the default branch as the trunk too, unless `--base` names another. [source: cli]
 - `submit` and `link` look up and create pull requests through GraphQL. [source: client-go] A Claude Code cloud session refuses GraphQL, so there the REST calls above are the way to link. [observed: `gh api graphql` answers 403, "GitHub GraphQL is not available from Claude Code sessions"] That the two commands fail there follows from this and was not tried. [unverified] Running them in such a session would settle it.
 
 ### Merging
@@ -99,12 +104,14 @@ The documentation read here is the source of the `gh-stack` documentation site, 
 - After a partial merge, GitHub points the lowest unmerged pull request at the trunk and rebases the remaining branches. [source: faq] [observed: one merged at 15:44:37, the next one's base changed at 15:44:38 and its branch was force-pushed at 15:44:41]
 - Every pull request being merged must meet the rules of the stack's base, and the history must be linear from the trunk up. [source: faq] Rules cannot be bypassed. [source: faq] The same page says that auto-merge is not available for stacks, but GitHub enabled it on one. [observed: `auto_merge` was set on the top one, on 2026-12-22] It was turned off again before CI was green, so what it merges was not seen.
 - `gh stack merge` merges the whole stack, or up to the pull request it is given. It asks first in an interactive terminal, unless given `--yes`; in any other it merges without asking. [source: cli] Where it does not ask and has no pull request to stop at, it refuses when one in the stack is a draft or closed, and names the highest one below it. The interactive picker offers only the ones below. [source: merge-go]
-- The older merge calls, REST and GraphQL, do not merge a stack. `PUT .../pulls/{number}/merge-async` does, and `gh stack merge` uses it. Without a `merge_method` it makes a merge commit, and a `pending` answer has to be polled, because the rules are checked only when the merge runs. [source: merge-api] `main` of the repository this page was written in allows squash merges only. [observed: `gh api repos/OWNER/REPO/rules/branches/main`, 2026-12-22] Not tried here, because merging is the owner's.
+- The older merge calls, REST and GraphQL, do not merge a stack. `PUT .../pulls/{number}/merge-async` does, and `gh stack merge` uses it. Without a `merge_method` it makes a merge commit, and a `pending` answer has to be polled, because the rules are checked only when the merge runs. [source: merge-api] `main`'s ruleset allows a squash merge and, for an integration branch's final pull request, a merge commit, so a stack merged without naming the squash method can put a merge commit on `main`; the `merge-method` job then fails there ([integration branches](../../contribute/integration-branches.md)). Not tried here.
+- `merge-async` works on a single pull request too, and on a stack takes along every open one below. `sha` must be the head commit of the pull request it is called on, and a push between the request and the merge cancels it. `bypass_rules` asks to bypass rules the caller may bypass. A new request answers `202` with a `uuid`; `GET .../pulls/{number}/merge-async/{uuid}` gives the result for 24 hours: `pending`, then `merged`, `enqueued` (in a merge queue, not merged) or `failed`, with the reason. A closed or draft pull request is refused at once with `400`. [source: rest-description]
 - A closed pull request in the middle blocks every one above it. [source: faq]
 
 ### Rebasing and CI
 
 - When `main` or a lower branch has moved, "Rebase Stack" in the merge box rebases every unmerged branch, bottom first, onto the latest trunk and force-pushes them. CI runs again on each. [source: ui]
+- A stack that is behind `main` can still merge. [observed: four bottom pull requests of the repository this page was written in merged one to three commits behind `main`, from their commits on GitHub, 2026-12-30]
 - When `main` moves, the whole stack is behind, not only the bottom pull request. [observed: after another pull request merged, `mergeable_state` was `behind` on every pull request of the stack]
 - The documentation says that commits made by that rebase are not signed. [source: ui] The ones GitHub made on one stack are, by GitHub itself. [observed: `verification` is valid on six of them, with GitHub as committer, 2026-12-22] `main`'s ruleset does not ask for signatures. [observed: the same call for `main`'s rules]
 - `gh stack rebase` does the same locally, signs as git is set up to, and leaves pushing to `gh stack push`. [source: ui] [source: cli] With `--no-trunk` it only rebases the stack's branches onto each other: it fetches nothing and leaves the trunk out. [source: cli]
@@ -114,7 +121,7 @@ The documentation read here is the source of the `gh-stack` documentation site, 
 
 ## Where this project departs from the subject
 
-- The extension's documentation offers merging part of a stack. Here the owner merges the whole stack at once, when every layer is settled.
+- The extension's documentation offers merging part of a stack. Here a stack merges whole, when every layer is settled: by the owner into `main`, by the agent into an integration branch ([integration branches](../../contribute/integration-branches.md), step 3).
 - `submit --open` is not used: a pull request leaves draft only when it is finished (`shipping-prs`, "Mark it ready for review").
 
 ## Not covered

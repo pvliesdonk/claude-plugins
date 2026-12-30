@@ -1,5 +1,12 @@
 # Reference research log
 
+## 2026-12-30
+
+- Added [GitHub and git behaviour behind integration branches](github-integration-branches.md), taken over from the repository the other pages were written in, where it was researched on 2026-12-28 from GitHub's documentation and git's. Its two observations on closing keywords were made in another repository with the same merge settings. Not read again here.
+- Extended [how GitHub stacks pull requests](github-stacks.md) with the base `gh stack link` and `gh stack init` give a stack, the parameters and results of the asynchronous merge call (from GitHub's OpenAPI description; not tried), and that a stack behind `main` has merged; [GitHub repository rulesets](github-rulesets.md) with the allowed merge methods and `do_not_enforce_on_create`; and [Renovate](renovate.md) with how it decides which branches to rebase, from its source. Their other claims were not read again, so their `verified` dates stay.
+- Extended [claude-code-action](claude-code-action.md) with the action's `conclusion` output, which the review workflow now reads; what it holds when the action declines to sign in is marked unverified.
+- Corrected four claims of [Pull request size and review effectiveness](pull-request-size.md) that did not say what their sources say: what SmartBear's page leaves out of the Cisco study, what Kudrjavets et al. write of medians with and without outliers and of earlier literature, and their finding on size and time to merge. The wording was checked against both sources on 2026-12-27, in the repository the page was ported from; none of the four changes a number the sizing rule uses.
+
 ## 2026-12-22
 
 - Added [how GitHub stacks pull requests](github-stacks.md), from the `gh-stack` extension's documentation and source at 80b6d6e and the stacks of the repository this page was written in. Chained bases are not a stack until they are linked; an unlinked chain merges each pull request into the branch below. The REST calls to list, read, create and extend a stack work from a cloud agent session, where GraphQL, which the extension needs, is refused.
