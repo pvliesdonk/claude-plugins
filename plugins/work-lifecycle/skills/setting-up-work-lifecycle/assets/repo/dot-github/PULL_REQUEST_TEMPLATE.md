@@ -29,9 +29,9 @@ found nothing.
 
 ## Local review
 
-- [ ] Ran the `self-reviewing` skill on the cumulative diff before opening
-      this PR and before each later push, and fixed or justified every
-      finding.
+- [ ] An agent that did not write this change ran the `self-reviewing`
+      skill on the cumulative diff before this PR opened and before each
+      later push, and every finding is fixed or justified.
 
 ## Docs impact
 

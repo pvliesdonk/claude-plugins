@@ -1,20 +1,27 @@
 ---
-description: "How to run a stack or a milestone on an integration branch and bring it to main in one pull request."
+description: "How to run a stack, a feature of several pull requests or a milestone on an integration branch and bring it to main in one pull request."
 kind: how-to
 ---
 
 # Integration Branches
 
-An integration branch parks the pull requests of a stack or a milestone until
-the whole is done, then brings it to `main` in one pull request. It is
-optional. Most work merges straight to `main`.
+An integration branch parks the pull requests of a stack, a feature or a
+milestone until the whole is done, then brings it to `main` in one pull request.
+So `main` never holds half a feature.
 
-Reach for one for a stack planned at more than three pull requests, and for a
-milestone whose features must reach `main` together. A shorter stack goes
-straight onto `main`. Without one, a long stack conflicts with the protection
-rules: `main` requires an up-to-date branch, so every merge to `main` (a
-Renovate update, say) puts the whole stack behind, and bringing it up to date
-rewrites every branch, with a CI run and a new self-review record for each.
+Use one for a feature, or any other single issue, that takes several pull
+requests, as a stack or merged one by one, and for a milestone whose features
+must reach `main` together. These go straight to `main`:
+
+- A single pull request. Pull requests for unrelated issues each go on their
+  own.
+- One stack of at most three that holds the whole of the work. The owner merges
+  it at once, so it leaves no half feature either, and an integration branch
+  would only add a final pull request and its CI run.
+
+A long stack gains a second thing. A conflict with `main` would mean a rebase
+that rewrites every branch, with a CI run and a new self-review record for each;
+an integration branch takes one merge instead.
 
 ## What this repository provides
 
@@ -23,10 +30,24 @@ rewrites every branch, with a CI run and a new self-review record for each.
   ruleset's `required_status_checks` are required only on the final pull
   request to `main`. See
   [Repository Protection](repository-protection.md).
-- `ci.yml`, `codeql.yml` and the hosted review run on pull
-  requests that target an `integration/*` branch.
+- `ci.yml` and `codeql.yml` run on pull requests that target an
+  `integration/*` branch, as on every pull request. Neither runs on a push
+  to one: the final pull request's CI checks the branch itself.
+- The hosted review (`claude-code-review.yml`) runs on the child pull
+  requests. It leaves out the final one and the one that brings `main` in
+  (step 4).
+- A gate that compares with `main`, such as changed-line coverage, takes the
+  siblings already on the branch along. A sibling passed it on its way in, so
+  this adds no findings of its own.
+- A slow gate that CI leaves out of pull requests (`AGENTS.md`, Hard PR
+  Acceptance Gates, 7) runs on none of these pull requests in CI, nor on the
+  final one. Locally it runs once for the whole branch (step 5); gate 7 says
+  which child pull requests run it as well.
 
-## Running a stack or a milestone on an integration branch
+How GitHub and git behave here, with sources:
+[GitHub integration branches](../design/reference/github-integration-branches.md).
+
+## Running work on an integration branch
 
 1. **Create the branch** from `main`, on GitHub and not with `git push`: the
    pre-push hook asks for a recorded self-review of every branch tip a push
@@ -41,36 +62,116 @@ rewrites every branch, with a CI run and a new self-review record for each.
 
 2. **Open the final pull request** as soon as the integration branch holds a
    commit that `main` lacks, as a draft from
-   `integration/<name>` to `main`. With one stack merged at once, that is
-   right after the stack merges. Its CI runs against `main` on every push,
+   `integration/<name>` to `main`. That is right after the first stack or
+   pull request merges into it. Its CI runs against `main` on every push,
    so a conflict or a broken build shows up while it is small, and its diff
    is the branch's running total.
 
-3. **Build the stack on the integration branch** exactly as on `main` (the
-   `stacking-prs` skill): the bottom pull request targets
-   `integration/<name>`, and the owner squash merges the whole stack at once,
-   into the integration branch. The pull request title still has to
-   be a conventional commit: the squash commit carries it to `main` later.
+3. **Give each issue pull requests of its own on the integration branch**: a
+   single one, a stack (the `stacking-prs` skill), or several that each target
+   `integration/<name>` and merge one by one. `AGENTS.md`, "PR Discipline",
+   says when two may be open at once. A stack's bottom pull request targets
+   `integration/<name>`. A title still has to be a conventional commit: the
+   squash commit carries it to `main` later.
 
-    Write `Refs #N` in a child's body, not `Closes #N`.
-    GitHub closes linked issues only when a pull request merges into the
-    default branch, so a closing keyword in a child does nothing. Collect the
-    `Closes` lines in the final pull request instead.
+    **The agent merges it once it is settled**
+    ([lifecycle](lifecycle.md), "Pull request"), a stack whole and from its top
+    pull request, so that work goes on while the owner is away. The next issue
+    starts from the updated integration branch. Do not stack it on the previous
+    issue: a change at the bottom would then cost a rebase, a CI run and a
+    self-review for every pull request above.
 
-4. **Merge `main` in; never rebase.** Bring `main` into the integration
-   branch at the end, and earlier only to resolve a conflict, through a pull
+    Right before the merge, check on GitHub that the pull request, or the
+    bottom one of the stack, targets an `integration/` branch, and that every
+    pull request to be merged is settled at its current head commit: it is no
+    draft, `CI Success` is green on that commit, and its hosted review has come
+    and every finding but the nits is fixed or answered. Leave a pull request
+    whose hosted review never came to the owner, because the final pull request
+    gets none either. Then merge that commit, with a squash merge:
+
+    ```bash
+    gh api -X PUT repos/OWNER/REPO/pulls/N/merge-async -f merge_method=squash \
+      -f sha=<head commit of N> -F bypass_rules=false
+    ```
+
+    GitHub merges in the background, a stack's lower pull requests along with
+    its top one ([reference](../design/reference/github-stacks.md)). Ask for
+    the result with the `uuid` of the answer, until it is no longer `pending`;
+    only `merged` means that it landed:
+
+    ```bash
+    gh api repos/OWNER/REPO/pulls/N/merge-async/<uuid>
+    ```
+
+    When GitHub refuses the merge, repair the cause or tell the owner; never
+    bypass a rule. This permission ends at the integration branch: only the
+    owner merges into `main`, and an agent never enables auto-merge.
+
+    An agent product may refuse to merge unless its user asks for it in the
+    session, whatever the repository's files say (not verified). The
+    owner can say it when starting one:
+
+    > You may merge settled pull requests and stacks into `integration/<name>`,
+    > but never into `main`.
+
+    An agent that may not merge tells the owner which pull requests are
+    settled, and goes on with an issue that does not need them.
+
+    Write `Closes #N` in a child's body for each issue it completes, as in a
+    pull request to `main`, and `Refs #N` for an issue it only advances. The
+    child's own merge closes no issue, because its base is not the default
+    branch, so the issue stays open. The body becomes the message of the
+    child's squash commit, and GitHub closes the issue once that commit is on
+    `main`, after step 5.
+
+    Write a `Closes` line for the same issues in the final pull request's
+    body too, and add to it as children merge. A reader finds them all there,
+    and an issue still closes when a child's keyword was forgotten or its
+    commit message was changed at the merge.
+
+    GitHub reads the keyword wherever it stands. "Does not close #N", under
+    what a pull request leaves out, closes that issue too: write "#N stays
+    open" instead.
+
+4. **Merge `main` in when needed; never rebase.** Bring `main` into the
+   integration branch to resolve a conflict, when the work needs something
+   `main` gained, and before the slow-gate run of step 5 when `main` gained
+   changes that can break what such a gate tests, so that the run tests what
+   will merge. The branch need not be up to date with `main` otherwise, and
+   after that run only a conflict sends it back for what `main` gains.
+   After such a merge, run the gate again only when what came in, or its
+   resolution, reaches what the gate tests. The merge goes through a pull
    request of its own:
 
     ```bash
     git fetch origin
-    git switch -c sync/<name> origin/integration/<name>
+    git switch -C sync/<name> origin/integration/<name>
     git merge origin/main
+    ```
+
+    What the merge brings in was reviewed on its way into `main`, so this pull
+    request gets no hosted review, and the size limits do not apply to it.
+    Before each push, have what nobody has read yet self-reviewed (the
+    `self-reviewing` skill, "Who runs it"): the conflicts the merge resolved
+    by hand, and any commit added on top of the merge, to turn CI green for
+    one. Git 2.36 and later shows both:
+
+    ```bash
+    git log --first-parent --remerge-diff -p origin/integration/<name>..sync/<name>
+    ```
+
+    The reviewer records that review, which the pre-push hook asks for. Then
+    push the
+    branch, and open the pull request from `sync/<name>` into
+    `integration/<name>`:
+
+    ```bash
     git push -u origin sync/<name>
     ```
 
-    Open the pull request from `sync/<name>` into `integration/<name>`. The
-    owner merges it with **Create a merge commit**, so that the ancestry of
-    `main` is kept.
+    It is settled on green CI and that self-review. The agent then merges it as
+    in step 3, without a hosted review to wait for and with
+    `merge_method=merge`, so that the ancestry of `main` is kept.
 
     A rebase rewrites every child commit already on the branch, so each open
     child pull request would suddenly show its siblings' changes as its own,
@@ -78,33 +179,42 @@ rewrites every branch, with a CI run and a new self-review record for each.
     it records any conflict resolution where a reviewer can find it.
 
 5. **Finish with a merge commit.** Before merging the final pull request,
-   check that no child pull request is still open: once the base branch is
-   deleted, GitHub retargets open children to `main`. The `main` ruleset
-   requires the final pull request to be up to date with `main`, so merge
-   `main` in first, as in step 4. Once its CI is green and it is
-   reviewed as below, the owner merges it with **Create a merge commit**,
-   never with squash.
+   check that no child pull request is still open: once the merged branch is
+   deleted, GitHub retargets open children to `main`. Merge `main` in first
+   when step 4 asks for it. Then run each slow gate of `AGENTS.md`, Hard PR
+   Acceptance Gates, 7, on the branch: for most children this is its first
+   run. Repair a break with a further pull request into the branch, which
+   restacks nothing; to find the child that brought it, run the failing test
+   on the children's commits. Run the gate again after a repair, and state
+   the commit and the result of the last run in the final pull request's
+   body; after a merge of `main` that needed no new run (step 4), that
+   commit is not the tip. Once that run, where there is a slow gate, and the
+   final pull request's CI are green and it is self-reviewed as below, the
+   owner merges it with **Create a merge commit**, never with squash.
 
     A pull request for one issue is squashed to drop its small fixes and
     review rounds, which leaves one commit on `main` per clearly defined piece
     of work. Squashing an integration branch of forty pull requests would
-    throw exactly those commits away. The rules against orphan pull requests,
-    several issues in one pull request and oversized pull requests exist so
-    that each commit on `main` is such a piece; the merge commit keeps them.
+    throw exactly those commits away, and their `Closes` lines with them. The
+    rules against orphan pull requests, several issues in one pull request and
+    oversized pull requests exist so that each commit on `main` is such a
+    piece; the merge commit keeps them.
 
     The `merge-method` job in `ci.yml` (`scripts/check_merge_method.py`) fails
     on a push to `main` when a new commit on `main` is a merge commit whose
     pull request did not come from an `integration/*` branch.
 
-6. **Delete the branch** through GitHub, or let automatic head-branch
-   deletion do it. Deleting it with `git push --delete` while a child pull
-   request is still open closes that pull request instead of retargeting
-   it.
+6. **Delete the branch** through GitHub, and only after its final pull
+   request has merged. Before that, deleting it closes every pull request
+   associated with it.
 
 ## Reviewing the final pull request
 
-Every child was reviewed when it merged into the integration branch. The
-final review covers what those reviews could not see:
+The final pull request gets no hosted review: its whole diff against `main`
+is too large to review, and each child was reviewed, at a size that can be, on
+its way in. It is settled on green CI, on the slow-gate run of step 5 where
+there is a slow gate, and on a self-review (the `self-reviewing` skill) of
+what the children's reviews could not see:
 
 - **Conflict resolutions.** Each merge of `main` into the branch may have
   resolved conflicts by hand. Git 2.36 and later shows exactly those
@@ -115,16 +225,23 @@ final review covers what those reviews could not see:
     ```
 
 - **Semantic conflicts.** Changes on `main` that merged cleanly but break an
-  assumption the stack or milestone relies on. The final pull request's CI is the
-  mechanical check; the review is the other.
-- **The stack or milestone as a whole.** Whether the children fit together, and whether
+  assumption the work relies on. The final pull request's CI is the
+  mechanical check, against `main` as it was when that run started; the
+  self-review is the other.
+- **The work as a whole.** Whether the children fit together, and whether
   docs, configuration and migration notes describe the finished result
   rather than an intermediate step.
-- **The `Closes` lines** in the final pull request's body.
+- **The `Closes` lines.** The final pull request's body lists every issue the
+  branch completes. This lists the ones its children close with a keyword and
+  `#N`, and errs on the side of listing too much:
 
-The hosted review sees the whole diff against `main`. Its
-findings on code a child review already accepted can be dismissed with a
-pointer to that child pull request.
+    ```bash
+    git log --no-merges --format=%B origin/main..origin/integration/<name> |
+      grep -ioE '(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+'
+    ```
+
+  An issue that is only in this list closes too. Add it to the final body, or,
+  when it should stay open, tell the owner to reopen it after the merge.
 
 If the branch was rebased after all, the reviewed commits no longer exist
 and GitHub's "changes since last review" view cannot be relied on. Compare the old series

@@ -70,6 +70,8 @@ EXCEPTIONS = frozenset(
         # because letter case is ignored.
         ("docs/design/reference/claude-code-action.md", "SECURITY.md"),
         ("docs/design/reference/log.md", "SECURITY.md"),
+        # A file of Renovate's source, reuse.ts, in a source's title and URL.
+        ("docs/design/reference/renovate.md", "REUSE"),
         # An issue of anthropics/claude-code-action that says when the setting
         # beside it can go.
         ("dot-github/workflows/claude-code-review.yml", "#1499"),

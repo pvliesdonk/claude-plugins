@@ -5,6 +5,7 @@
 import io
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -285,3 +286,45 @@ def test_every_step_of_the_protection_workflow_fails_on_a_failed_pipe() -> None:
 
     assert shells
     assert set(shells) == {"bash"}
+
+
+def _review_job() -> dict[str, Any]:
+    """Give the one job of the hosted review's workflow."""
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/claude-code-review.yml").read_text(encoding="utf-8")
+    )
+    job: dict[str, Any] = workflow["jobs"]["review"]
+    return job
+
+
+@pytest.mark.medium
+def test_a_review_that_cannot_run_does_not_fail_its_job() -> None:
+    # The review spends the owner's subscription. Without credit or a sign-in
+    # its step fails, and a red job would show every pull request as failing.
+    job = _review_job()
+    steps = job["steps"]
+    review = next(step for step in steps if step.get("id") == "review")
+    notice = steps[steps.index(review) + 1]
+
+    assert review["continue-on-error"] is True
+    assert "steps.review.outcome != 'success'" in notice["if"]
+    # The action declines a changed workflow with a step that succeeds.
+    assert "steps.review.outputs.conclusion != 'success'" in notice["if"]
+    assert notice["continue-on-error"] is True
+    assert job["permissions"]["pull-requests"] == "write"
+    assert "!cancelled()" in notice["if"]
+    assert "gh pr comment" in notice["run"]
+    # Naming Claude with an @ in the notice would start claude.yml.
+    assert "@claude" not in notice["run"]
+
+
+@pytest.mark.medium
+@pytest.mark.parametrize("prefix", ["renovate/", "integration/", "sync/"])
+def test_the_hosted_review_leaves_out_a_branch_by_its_name_alone(prefix: str) -> None:
+    # Renovate run with a person's token opens its pull requests under that
+    # person's account, so no test of the account may stand beside the name.
+    condition = " ".join(_review_job()["if"].split())
+
+    assert f"!startsWith(github.event.pull_request.head.ref, '{prefix}') " in condition + " "
+    assert "||" not in condition
+    assert ".user." not in condition

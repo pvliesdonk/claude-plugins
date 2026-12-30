@@ -56,7 +56,7 @@ The scenarios and their recorded runs are in
 | `grilling` | its copyright and licence notice |
 | `filing-issues` | `CONTRIBUTING.md`, six issue forms, the labels and the script that prints the commands to create them |
 | `shipping-prs` | the pull-request template, the title check, the reference page on pull-request size |
-| `stacking-prs` | integration branches: their page, their ruleset and the merge-method check; the reference page on GitHub stacks |
+| `stacking-prs` | integration branches: their page, their ruleset, the merge-method check and their reference page; the reference page on GitHub stacks |
 | `self-reviewing` | `REVIEW.md`, and a pre-push hook that refuses a push without a recorded review |
 | `researching-references` | the bundle of dated reference pages, its page template and its checker |
 | `repository-protection` | the ruleset for `main`, the merge settings, the workflow that applies and checks them, CodeQL and Renovate |

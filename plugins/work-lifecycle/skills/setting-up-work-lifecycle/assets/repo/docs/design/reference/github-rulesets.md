@@ -37,8 +37,8 @@ This page records how GitHub's repository rulesets behave, as far as `.github/ru
 
 ## Scope
 
-- Covers: bypass actors and their modes, how to read the calling account's bypass, pinning a required status check to an app, strict status checks, and code scanning merge protection.
-- Depended on by: `.github/rulesets/protect-main.json`; `docs/contribute/repository-protection.md`, "Who bypasses, and how".
+- Covers: bypass actors and their modes, how to read the calling account's bypass, pinning a required status check to an app, strict status checks, allowed merge methods, creating a branch, and code scanning merge protection.
+- Depended on by: the files in `.github/rulesets/`; `scripts/check_merge_method.py`; `docs/contribute/repository-protection.md`, "What ships" and "Who bypasses, and how"; `docs/contribute/integration-branches.md`, step 1.
 - Pinned: the required check's app, by `tests/scripts/test_check_protection.py`. Not pinned: the bypass claims; `protection.yml`'s `probe` job pushes to `main` with `GITHUB_TOKEN`, which is no bypass actor, so it does not exercise the bypass list.
 
 ## Claims
@@ -64,7 +64,13 @@ This page records how GitHub's repository rulesets behave, as far as `.github/ru
 - `GET /repos/{owner}/{repo}/rulesets/{id}` returns an unpinned check with no `integration_id` key: `[{"context": "CI Success"}]`. [observed: the live `protect-main` ruleset before the pin, 2026-12-17] `scripts/check_protection.py` compares every key the file sets, so once the file pins the check, a live check without the key, or with another app, is reported as a difference.
 - The GitHub Actions app has id 15368, and CI's `CI Success` check runs on `main` carry that app. [observed: `gh api /apps/github-actions` and `gh api repos/OWNER/REPO/commits/<sha>/check-runs`, field `app.id`, 2026-12-17]
 - `strict_required_status_checks_policy` (required, boolean) decides "whether pull requests targeting a matching branch must be tested with the latest code"; it "will not take effect unless at least one status check is enabled". [source: rest-rules] (`required_status_checks` rule parameters)
-- The repository setting `allow_update_branch` is described as "`true` to always allow a pull request head branch that is behind its base branch to be updated even if it is not required to be up to date before merging". [source: rest-repos] ("Update a repository", `allow_update_branch`) That the update offer appears anyway once the check is strict is [unverified]; a pull request behind `main` shows it.
+- The repository setting `allow_update_branch` is described as "`true` to always allow a pull request head branch that is behind its base branch to be updated even if it is not required to be up to date before merging". [source: rest-repos] ("Update a repository", `allow_update_branch`) The rulesets here set the check strict on no branch (`docs/contribute/repository-protection.md`, "What ships").
+- `do_not_enforce_on_create` is described as "Allow repositories and branches to be created if a check would otherwise prohibit it." [source: rest-rules] (`required_status_checks` rule parameters; read 2026-12-28) Both rulesets set it. That the pull-request rule lets a new `integration/*` branch be created too is [unverified]; the first integration branch shows it.
+
+### Allowed merge methods
+
+- The `pull_request` rule takes `allowed_merge_methods`: "Array of allowed merge methods. Allowed values include `merge`, `squash`, and `rebase`. At least one option must be enabled." [source: rest-rules] (`pull_request` rule parameters; read 2026-12-28)
+- The rule's parameters name no head branch. [source: rest-rules] (same place) So a branch that takes a merge commit from some pull requests allows it for all, and which pull request used it is for a check outside the ruleset (`scripts/check_merge_method.py`).
 
 ### Code scanning merge protection
 

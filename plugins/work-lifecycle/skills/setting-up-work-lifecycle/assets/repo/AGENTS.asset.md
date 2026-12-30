@@ -24,8 +24,8 @@ Skills live under `.agents/skills/`; Claude Code reads them through the `.claude
 - `grilling` — when a plan or decision needs questioning until every open choice is settled. It is copied from `mattpocock/skills`; do not edit it here.
 - `refining` — when turning a milestone into features, or getting an issue ready to build.
 - `shipping-prs` — when starting work on an issue, sizing a change before coding, opening a PR, marking one ready, or answering its hosted review.
-- `self-reviewing` — before opening a PR, marking one ready, or pushing further commits to a branch with an open PR: self-review the cumulative diff.
-- `stacking-prs` — when work ships as several dependent PRs (a stack): plan it, settle each PR before starting the next, link the chain as a GitHub stack, and restack it.
+- `self-reviewing` — before opening a PR, marking one ready, or pushing further commits to a branch with an open PR: an agent that did not write the change reviews the cumulative diff.
+- `stacking-prs` — when work ships as several dependent PRs (a stack): plan it, start and push each PR when its step 2 allows, link the chain as a GitHub stack, and restack it.
 - `roadmapping` — when charting or revisiting the roadmap index or a milestone; before planning work that spans PRs.
 - `researching-references` — when a change depends on how something outside the repo behaves (a markdown dialect, git, a file format, a vendor API) and `docs/design/reference/` has no current page for it.
 
@@ -33,7 +33,13 @@ Project-owned skills follow the same shape: a directory under `.agents/skills/` 
 
 ## Hard PR Acceptance Gates
 
-Before you open a PR, and before every later push to its branch, pass every gate below locally, then run the `self-reviewing` skill on the cumulative diff and fix or justify each finding it reports:
+Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, every gate below but the slow ones of gate 7, in one run, judges finished work; find out what is wrong with narrower checks:
+
+- **While building**, run the tests of what you touch, and the type check of the part you change.
+- **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have an agent that did not write the change (a subagent, a new session, or one that the session that started you starts) run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes. Never run it on a change you wrote yourself: where no such agent can be started, leave the change unpushed and tell the owner that it waits for a review (the skill's "Who runs it"). Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.
+- **Before a push of documentation or comments alone, or of a restack without conflicts**, have the self-review run in the same way and leave the gates to CI, which runs on every push to a PR; gate 7 says when a gate that CI leaves out runs. For documentation, also run the tests that read the files you changed.
+
+The gates:
 
 1. Tests: @@FILL:gate-tests@@.
 2. Lint: @@FILL:gate-lint@@.
@@ -41,13 +47,16 @@ Before you open a PR, and before every later push to its branch, pass every gate
 4. Patch coverage ≥ 90% on the lines the PR adds or changes: @@FILL:gate-coverage@@; the gate is a floor: cover each new or changed behaviour with a test that would fail if the behaviour broke.
 5. Docs: `README.md` and `docs/**` reflect every user-facing change in the same commit (Documentation Discipline below).
 6. The rest: @@FILL:gate-all@@.
+7. Slow gates, which take too long for every push and which CI leaves out of a pull request: @@FILL:gate-slow@@. The pull request that adds one puts its command here and names its paths in the two cases. Where such a gate runs depends on what a late find costs:
+   - On a PR to `main` or higher in a stack on it, an integration branch's final PR aside, run it before a push whose changes reach the part the gate tests or anything that part depends on, because nothing runs it again before the merge.
+   - On a PR to an integration branch or higher in its stack, run it before a push that changes the part the gate tests itself; a change to something that part only depends on does not count. For everything else it runs once, on the integration branch before its final PR merges (`docs/contribute/integration-branches.md`, step 5), where a further PR repairs a break and nothing needs a restack.
 
-A review from another workflow (a plan executor's reviewer, a code-review skill or command) does not replace the `self-reviewing` skill; run the skill as well.
+A review from another workflow (a plan executor's reviewer, a code-review skill or command) does not replace the `self-reviewing` skill; have the skill run as well.
 
 ## Git Hooks
 
 - Install once per clone with @@FILL:hooks-install@@, which installs the hooks of `lefthook.yml`.
-- The `self-review` hook fails a push whose commit has no review recorded by the `self-reviewing` skill; clear it by running the skill, which records the review as its last step.
+- The `self-review` hook fails a push whose commit has no review recorded by the `self-reviewing` skill; clear it by having the skill run (its "Who runs it"); the reviewer records the review as its last step.
 - Fix a failing hook; never bypass it with `--no-verify`, because the same check fails in CI.
 
 ## Structural health
@@ -65,17 +74,19 @@ A review from another workflow (a plan executor's reviewer, a code-review skill 
 
 Every PR closes or references at least one issue: create the issue first when none exists, then put `Closes #N` (or `Refs #N`) in the PR body. Pure typo fixes and automated dependency bumps (Renovate) need no issue.
 
-Before coding, check the issue and size the change with the `shipping-prs` skill. Open every PR as a draft, and follow that skill until the PR is settled; the owner merges.
+Before coding, check the issue and size the change with the `shipping-prs` skill. Open every PR as a draft, and follow that skill until the PR is settled. Into `main`, only the owner merges. Into an `integration/` branch you merge a settled PR or stack yourself, because the next issue starts from it and the owner may be away; one whose hosted review never came stays the owner's (`docs/contribute/integration-branches.md`, step 3).
 
-Open no pull request beside another open one unless the two form a stack (the `stacking-prs` skill) or one is an integration branch's final pull request (`docs/contribute/integration-branches.md`): `main` requires a branch up to date with it, so each merge sends every other open pull request back for an update and a fresh CI run. Renovate's pull requests are the exception; Renovate updates its own branches.
+Carry one issue or feature pull request at a time: start the next only when the current one is settled (`docs/contribute/lifecycle.md`, "Pull request"), because once you have built a second you can no longer answer the review of the first. A subagent that built one pull request and nothing after it still can: with one subagent per pull request, pull requests that do not depend on each other may be open at once, to `main` too, and each finding goes to the subagent that built that pull request. In a stack with one subagent per pull request, the next one starts once the pull request below is self-reviewed and pushed, because that review leaves only a low chance of a change; it pushes only once the one below is settled, because a change below means a rebase and a full CI run for every pull request already pushed above it. Only a pull request you built yourself counts, in this session or in one you continue: never hold finished work back because another session, a contributor or Renovate has one open.
+
+Build a feature, or any other single issue, that takes several pull requests on an integration branch (`docs/contribute/integration-branches.md`), so that `main` never holds half of it; the same goes for a milestone whose features must reach `main` together. Give each issue there pull requests of its own (a single one, a stack, or several merged one by one) and merge them before you start the next issue that needs it, because a change at the bottom of one long stack costs a rebase, a CI run and a self-review for every pull request above. One stack of at most three pull requests that holds the whole of it may go straight to `main`, because the owner merges it at once. Pull requests for unrelated issues each go to `main` on their own.
 
 An update whose registry gives no publish date is never taken by Renovate on its own. It waits on the Dependency Dashboard under "Pending Status Checks", where it looks like one still under its three-day age, until the owner ticks it there. Leave it to the owner: do not tick it, and do not set `minimumReleaseAgeBehaviour` to let such updates through.
 
-Claude reviews a pull request once when it leaves draft (`claude-code-review.yml`); request Claude on a pull request or issue with an explicit `@claude` mention (`claude.yml`). `REVIEW.md` holds the review's rules; deterministic CI remains the merge gate.
+Claude reviews a pull request once when it leaves draft, except one from an `integration/`, `sync/` or `renovate/` branch (`claude-code-review.yml`); request Claude on a pull request or issue with an explicit `@claude` mention (`claude.yml`). `REVIEW.md` holds the review's rules; deterministic CI remains the merge gate.
 
 ## GitHub Review Types
 
-Before you call a review round complete, read and address both kinds of comment: inline review comments on the diff (the "Files changed" tab) and PR-level comments on the Conversation tab, where review summaries, bot analyses and blocking issues are posted.
+Before you call a review round complete, read and address both kinds of comment: inline review comments on the diff (the "Files changed" tab) and PR-level comments on the Conversation tab, where review summaries, bot analyses and blocking issues are posted. The hosted review's nits are the exception: never push for nits alone (the `shipping-prs` skill, step 6).
 
 End every issue, comment, PR description, review summary and inline reply with the `Agent-authored:` footer from `CONTRIBUTING.md`'s "Agent-authored posts" section, naming the agent product you are, and write as a proposer, because the post appears under the account holder's name and they decide in a reply. Before treating a post under the account holder's name as their decision, check it for that marker; it may be an earlier session's output, including yours. What stands under Decisions as the owner's dated answer, on an issue labelled `ready`, is the owner's decision.
 

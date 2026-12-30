@@ -44,6 +44,7 @@ scripts/check_pr_title.py
 .agents/skills/stacking-prs/SKILL.md
 docs/design/reference/github-stacks.md
 docs/contribute/integration-branches.md
+docs/design/reference/github-integration-branches.md
 .github/rulesets/protect-integration-branches.json
 scripts/check_merge_method.py
 # self-reviewing
@@ -193,14 +194,15 @@ slot stands in a Markdown file.
 |---|---|---|
 | `project-name`, `project-description` | `AGENTS.asset.md` | the repository's name and one line on what it is |
 | `gate-tests`, `gate-lint`, `gate-types`, `gate-coverage` | `AGENTS.asset.md`, Hard PR Acceptance Gates | the command of each gate, or `none yet` |
-| `gate-all` | `AGENTS.asset.md`, Hard PR Acceptance Gates; `CONTRIBUTING.md`, Pull requests | the command that runs every gate; where no single command does, the slot in `AGENTS.asset.md` is `none yet`, and the one in `CONTRIBUTING.md` is "the gates listed in `AGENTS.md`" |
+| `gate-all` | `AGENTS.asset.md`, Hard PR Acceptance Gates; `CONTRIBUTING.md`, Pull requests | the command that runs every gate but the slow ones of `gate-slow`; where no single command does, the slot in `AGENTS.asset.md` is `none yet`, and the one in `CONTRIBUTING.md` is "the gates listed in `AGENTS.md`" |
+| `gate-slow` | `AGENTS.asset.md`, Hard PR Acceptance Gates, 7 | the command of each gate that takes too long to run before every push and that CI does not run on a pull request (browser or end-to-end tests, say), or `none yet`. Where there is one, rewrite the two cases under it for this repository: name the paths whose changes can break what the gate tests, and the paths of the part it tests itself, and, where something must not run beside it, say so in a closing sentence of item 7. Where CI runs every gate on every pull request, the slot is `none yet` and the cases stay as written |
 | `audit-commands` | `AGENTS.asset.md`, Structural health | the project's complexity and dead-code commands, or `none yet` |
 | `hooks-install` | `AGENTS.asset.md`, Git Hooks | the command only: `uv run lefthook install` in a Python project, `lefthook install` elsewhere. What the installer does around it is below the table |
 | `coding-standards` | `CONTRIBUTING.md`, Coding standards | the linters and their settings, or `none yet` |
 | `test-commands` | `CONTRIBUTING.md`, Tests | what follows "Run the suite with": the owner's test command where there is one; otherwise, where the kit's tests or their rebuilt versions are installed, the command that runs those, followed by "(the kit's tests; the project has none yet)"; where there are no tests at all, "the command that the first pull request with tests puts here (none yet)" |
-| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install what the gates in `AGENTS.md` need to run: the language's toolchain and the project's dependencies. They replace the comment line that holds the slot; when every gate says `none yet`, that line becomes `# none yet` and nothing is installed |
+| `toolchain-install-steps` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the steps that install what the gates in `AGENTS.md` need to run, the slow gates of `gate-slow` aside: the language's toolchain and the project's dependencies. They replace the comment line that holds the slot; when every gate says `none yet`, that line becomes `# none yet` and nothing is installed |
 | `review-allowed-commands` | `dot-github/workflows/claude-code-review.yml`, `dot-github/workflows/claude.yml` | the project commands the review may run, each as `Bash(<command>:*)`, separated by commas; without any, remove the slot and the comma before it |
-| `gate-allowed-commands` | `dot-github/workflows/claude.yml` | each gate command of the project, the one that runs every gate included, as `Bash(<command>)` without a wildcard, separated by commas; without any, remove the slot and the comma before it. The kit's own gates do not count: they are allowed only as part of a command that runs every gate. A command that takes an argument, such as one that runs a single test, goes in `review-allowed-commands` |
+| `gate-allowed-commands` | `dot-github/workflows/claude.yml` | each gate command of the project, the `gate-all` command included, the slow gates of `gate-slow` aside, as `Bash(<command>)` without a wildcard, separated by commas; without any, remove the slot and the comma before it. The kit's own gates do not count: they are allowed only as part of a command that runs every gate. A command that takes an argument, such as one that runs a single test, goes in `review-allowed-commands` |
 | `codeql-languages` | `dot-github/workflows/codeql.yml` | the languages to analyse, beside `actions`, each a quoted item of the list; without any, remove the item. The installer checks GitHub's CodeQL documentation for each language's build modes, and gives the matrix entry of a language that cannot use `none` its own `build-mode` instead of the fixed one |
 | `compatibility-surfaces` | `dot-github/ISSUE_TEMPLATE/feature-request.yml`, Surface impact | the surfaces a change to this project can break for someone who depends on it, one option each (for example a public API, a command line, a configuration format, stored data) |
 | `renovate-managers` | `renovate.json5`, `enabledManagers` | the project's package managers, each a quoted item of the list, beside `github-actions` and `custom.regex`; the installer replaces the comment line that holds the slot with these items, or removes it when there are none |
@@ -209,12 +211,13 @@ slot stands in a Markdown file.
 The `hooks-install` slot holds the command only; `SKILL.md`, sections 5 and
 7, says where lefthook itself comes from.
 
-Where a gate slot is `none yet`, end the numbered list of the Gates section
-with these two items, so that the section names the gates that do exist:
+Where a gate slot other than `gate-slow` is `none yet`, end the numbered
+list of the Gates section with these two items, so that the section names
+the gates that do exist:
 
 ```markdown
-7. The kit's own gates: `uv run python -m scripts.check_pr_title "<title>"`, `uv run scripts/check_references.py`, and the review the `self-reviewing` skill records.
-8. A gate that says `none yet` gets its command here in the pull request that first adds the tool.
+8. The kit's own gates: `uv run python -m scripts.check_pr_title "<title>"`, `uv run scripts/check_references.py`, and the review the `self-reviewing` skill records.
+9. A gate that says `none yet` gets its command here in the pull request that first adds the tool.
 ```
 
 Where `AGENTS.md` existed, its title and description stay the owner's, and the

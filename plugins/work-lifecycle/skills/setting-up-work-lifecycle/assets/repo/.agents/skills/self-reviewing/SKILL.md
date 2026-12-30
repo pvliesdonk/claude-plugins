@@ -3,9 +3,9 @@ name: self-reviewing
 description: >-
   Use before opening a pull request, marking one ready for review, or
   pushing further commits to a branch with an open pull request — or when
-  asked to review a diff or a PR. Reviews the cumulative diff against the
-  project's written commitments and reports evidence-grounded findings;
-  works with any coding agent and needs no hosted model workflow.
+  asked to review a diff or a PR. An agent that did not write the change
+  reviews the cumulative diff against the project's written commitments and
+  reports evidence-grounded findings; needs no hosted model workflow.
 ---
 
 # Self-review
@@ -23,11 +23,44 @@ before the push.
 The review confirms preparation; it rarely discovers. Every criterion
 below is derived from files already open to you — the rules files, the
 diff, the code's own comments, the git history — so a clean first pass
-over a diff you wrote carefully is the normal outcome, not a lucky one.
+over a carefully written diff is the normal outcome, not a lucky one.
 
 The hosted review is not a second opinion. Its expected verdict is an
 immediate `Ready to merge`; `Actions required` means this review missed
 something.
+
+## Who runs it
+
+The agent that wrote the change never runs this review on it. An author
+reads what they meant to write, and explains away what a stranger would
+stop at, so a review by the author misses findings and still reports
+"clean".
+
+- **You wrote the change:** start an agent that did not, with a context of
+  its own (a subagent, or a new session), in the worktree of the change at
+  the commit to push. Give it the range, the issue or PR number and this
+  skill, and nothing of your own about why the diff is right: that account
+  is what it must not inherit. Take its report, fix or justify each
+  finding, and send the fixes back ("Converge, then stop").
+- **You did not write the change, and neither planned it nor instructed its
+  author** (you were started to review it, or asked to review another's):
+  you are that agent. Run the phases below, and fix nothing yourself.
+- **You started the agent that wrote the change:** start the reviewer; do
+  not review.
+- **You wrote the change, cannot start another agent, and an agent started
+  you** (a builder of one PR of a stack, say): report the range to that
+  agent and ask it to start the reviewer, in your worktree. It passes you
+  the report, and the fixes go back the same way. It starts a reviewer with
+  a context of its own and never reviews the change itself: it planned the
+  change and wrote your instructions.
+- **You wrote the change and no agent can be started for it:** do not run the
+  review and record nothing. Leave the change unpushed and tell the owner
+  that it waits for a review, which a new session can run. A review by its
+  author is not a weaker form of this one; it is the thing this rule
+  replaces.
+
+The same holds for every later push: a commit that fixes a finding is a
+change its author wrote.
 
 ## When to run
 
@@ -53,7 +86,7 @@ sees — never "since my last push".
    - otherwise the nearest of `origin/main` and `origin/integration/*` by
      ancestry. Never assume `main`: a stacked PR reviewed against the default
      branch sweeps in the base branch's whole divergence.
-   An `integration/<name>` → `main` PR is the one exception to reviewing
+   An `integration/<name>` → `main` PR is one exception to reviewing
    the whole range as new: every child was reviewed on its way into the
    integration branch. Review what those reviews could not see — the
    conflict resolutions in each merge of `main`
@@ -61,10 +94,14 @@ sees — never "since my last push".
    semantic conflicts with `main`, whether the children fit together and
    the docs describe the finished result, and the `Closes` lines.
    `docs/contribute/integration-branches.md` covers the rebased case.
-   The size limits do not apply to an `integration/<name>` → `main` PR,
-   because each PR it carries passed them, nor to the PR from `sync/<name>`
-   that brings `main` into the integration branch, because what that one
-   carries was reviewed on its way into `main`.
+   A `sync/<name>` → `integration/<name>` PR, which brings `main` into the
+   integration branch, is the other: what it carries was reviewed on its
+   way into `main`. Review the conflict resolutions of its merge and any
+   commit added after the merge, and nothing else:
+   `git log --first-parent --remerge-diff -p "origin/$BASE_REF..HEAD"`.
+   Neither PR gets a hosted review, so this one is the only one. The size
+   limits apply to neither: every PR behind the commits it carries passed
+   them.
 2. Compute and **check** the endpoints before reviewing:
 
    ```bash
@@ -101,7 +138,9 @@ sees — never "since my last push".
   On denial, look for an already-granted equivalent (an MCP call in place
   of a shell command, a sequential pass in place of a subagent fan-out);
   if none exists, skip that step or charter, name the gap in the report's
-  coverage line, and move on — never retry the same denied call.
+  coverage line, and move on — never retry the same denied call. This rule
+  is about the reviewer's own steps: an author who cannot start a reviewer
+  does not review ("Who runs it").
 - **Read-only.** The review changes nothing except the record it writes
   under the git directory when it converges: no checkouts, no stashes, no
   fixing-while-reviewing. Unrelated working-tree changes stay untouched.
@@ -129,9 +168,8 @@ before starting the next** — a charter's judgment should come from its own
 evidence, not from momentum built in the previous one. If your agent can
 dispatch isolated subagents, you may instead run one charter per subagent
 in parallel; that buys independence of judgment, not just speed. If
-dispatch is denied or unavailable, fall back to the one-at-a-time sequence
-above per the tool-denial ground rule — this invocation just runs
-single-agent.
+dispatch is denied or unavailable, fall back to walking them one at a time
+yourself, as the reviewer, per the tool-denial ground rule.
 
 **1. Written rules.** Load every rules file applicable to the changed
 files: `AGENTS.md` (and any nested ones on the changed paths),
@@ -186,9 +224,9 @@ Collect candidates generously in this phase; the next phase is the filter.
 Now switch sides completely: your job is to **disprove every candidate**,
 and a finding you fail to refute is the only kind you may report. If your
 agent supports it, run this phase in a fresh context that sees only the
-diff and the candidate list — a reviewer who did not write the change and
-did not find the issues is measurably harder on both. In a single context,
-make the switch explicit and hold it.
+diff and the candidate list — a context that did not find the issues is
+measurably harder on them. In a single context, make the switch explicit
+and hold it.
 
 For each candidate:
 
@@ -243,23 +281,32 @@ reader knows what this review is not.
 
 ## Converge, then stop
 
-1. Fix each blocker and important, or write its justification — one
-   honest sentence in the PR body, addressed to the human reviewer, saying
-   why the code is right as it stands.
-2. Re-verify what you fixed, narrowly: the check that confirmed the
-   finding now confirms the fix. Re-walk affected charters in full only if
-   the fixes reshaped the diff.
-3. If a second fix round still surfaces new blockers or importants, stop
-   reviewing and hand the remainder to the human: the findings so far,
-   what you fixed, what still surfaces, and your best reading of why.
-   That handoff is this skill working as designed — the human decides
-   with full information, which is precisely what a review is for.
+1. The author fixes each blocker and important, or writes its
+   justification — one honest sentence in the PR body, addressed to the
+   human reviewer, saying why the code is right as it stands. The fixes go
+   back to the same reviewer where it can be resumed; otherwise to a new
+   one, with the earlier report and the fix commits and still nothing of
+   the author's reasoning.
+2. The reviewer re-verifies what was fixed, narrowly: the check that
+   confirmed the finding now confirms the fix. It re-walks affected
+   charters in full only if the fixes reshaped the diff. It copies each
+   justification into the report as written: the human judges it.
+3. If the review of a second fix round still reports new blockers or
+   importants, the reviewer stops and says so in its report. The author
+   counts the rounds, and hands the remainder to the human: the findings
+   so far, what was fixed, what still surfaces, and the reviewer's best
+   reading of why. That handoff is this skill working as designed — the
+   human decides with full information, which is precisely what a review
+   is for.
 
-Once every finding is fixed or justified and the fixes are committed,
-record the review of the commit you will push, by piping the report into
-`uv run python -m scripts.check_self_review --record`. After a handoff in step 3,
-record nothing; the human decides. The pre-push hook refuses a push of any
-other commit, so review and record again after every later commit.
+Once every finding is fixed or justified and the fixes are committed, the
+reviewer records the review of the commit to be pushed, by piping the
+report into `uv run python -m scripts.check_self_review --record`. The
+record is of `HEAD` and stays in this clone, which is why the reviewer
+works in the worktree of the change. The author never pipes a report in,
+also not the reviewer's. After a handoff in step 3, record nothing; the
+human decides. The pre-push hook refuses a push of any other commit, so
+every later commit needs a new review and record, by the reviewer.
 
 Then push. The post-push reviewers — human or hosted — see a diff that
 has already answered its own first round.
@@ -282,4 +329,5 @@ Do that only in these cases, and say so in the pull request:
   since been rebased onto a `main` that has it. (Before that rebase the
   branch has no `lefthook.yml`, and the hook passes it.)
 
-An agent never skips the hook to get past a review it has not finished.
+An agent never skips the hook to get past a review that is not finished, or
+that no other agent could run.

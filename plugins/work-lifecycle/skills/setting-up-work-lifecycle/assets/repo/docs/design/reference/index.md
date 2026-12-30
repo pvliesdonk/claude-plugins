@@ -32,3 +32,9 @@ frontmatter of every page and of this bundle.
   list, create and extend stacks, what the `gh-stack` commands do, and how a
   stack merges and is rebased. Read it before opening, rebasing or merging
   a stack.
+- [GitHub and git behaviour behind integration branches](github-integration-branches.md):
+  when a closing keyword closes an issue on a base other than the default
+  branch, what deleting a branch does to its pull requests, what each merge
+  method keeps, and git's tools for reviewing merges and rebases. Read it
+  before changing `docs/contribute/integration-branches.md` or
+  `scripts/check_merge_method.py`.

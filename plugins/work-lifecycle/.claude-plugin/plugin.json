@@ -1,6 +1,6 @@
 {
   "name": "work-lifecycle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Install a worked lifecycle of work into a new repository: skills for roadmapping, refining, filing issues, shipping and stacking pull requests, self-review, reference research and repository protection, with the documents, forms, scripts and rulesets they rely on.",
   "author": { "name": "Peter van Liesdonk", "email": "peter@liesdonk.nl" },
   "homepage": "https://github.com/pvliesdonk/claude-plugins/tree/main/plugins/work-lifecycle",
