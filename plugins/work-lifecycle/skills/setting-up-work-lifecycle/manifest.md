@@ -195,6 +195,7 @@ slot stands in a Markdown file.
 | `project-name`, `project-description` | `AGENTS.asset.md` | the repository's name and one line on what it is |
 | `gate-tests`, `gate-lint`, `gate-types`, `gate-coverage` | `AGENTS.asset.md`, Hard PR Acceptance Gates | the command of each gate, or `none yet` |
 | `gate-all` | `AGENTS.asset.md`, Hard PR Acceptance Gates; `CONTRIBUTING.md`, Pull requests | the command that runs every gate; where no single command does, the slot in `AGENTS.asset.md` is `none yet`, and the one in `CONTRIBUTING.md` is "the gates listed in `AGENTS.md`" |
+| `gate-slow` | `AGENTS.asset.md`, Hard PR Acceptance Gates, 7 | the command of each gate that takes too long to run before every push and that CI does not run on a pull request (browser or end-to-end tests, say), or `none yet`. Where there is one, rewrite the two cases under it for this repository: name the paths whose changes can break what the gate tests, and the paths of the part it tests itself, and say what must not run beside it. Where CI runs every gate on every pull request, the slot is `none yet` and the cases stay as written |
 | `audit-commands` | `AGENTS.asset.md`, Structural health | the project's complexity and dead-code commands, or `none yet` |
 | `hooks-install` | `AGENTS.asset.md`, Git Hooks | the command only: `uv run lefthook install` in a Python project, `lefthook install` elsewhere. What the installer does around it is below the table |
 | `coding-standards` | `CONTRIBUTING.md`, Coding standards | the linters and their settings, or `none yet` |
@@ -210,12 +211,12 @@ slot stands in a Markdown file.
 The `hooks-install` slot holds the command only; `SKILL.md`, sections 5 and
 7, says where lefthook itself comes from.
 
-Where a gate slot is `none yet`, end the numbered list of the Gates section
+Where a gate slot other than `gate-slow` is `none yet`, end the numbered list of the Gates section
 with these two items, so that the section names the gates that do exist:
 
 ```markdown
-7. The kit's own gates: `uv run python -m scripts.check_pr_title "<title>"`, `uv run scripts/check_references.py`, and the review the `self-reviewing` skill records.
-8. A gate that says `none yet` gets its command here in the pull request that first adds the tool.
+8. The kit's own gates: `uv run python -m scripts.check_pr_title "<title>"`, `uv run scripts/check_references.py`, and the review the `self-reviewing` skill records.
+9. A gate that says `none yet` gets its command here in the pull request that first adds the tool.
 ```
 
 Where `AGENTS.md` existed, its title and description stay the owner's, and the

@@ -39,6 +39,10 @@ an integration branch takes one merge instead.
 - A gate that compares with `main`, such as changed-line coverage, takes the
   siblings already on the branch along. A sibling passed it on its way in, so
   this adds no findings of its own.
+- A slow gate that CI leaves out of pull requests (`AGENTS.md`, Hard PR
+  Acceptance Gates, 7) runs on none of these pull requests in CI, nor on the
+  final one. Locally it runs once for the whole branch (step 5); gate 7 says
+  which child pull requests run it as well.
 
 How GitHub and git behave here, with sources:
 [GitHub integration branches](../design/reference/github-integration-branches.md).
@@ -130,9 +134,11 @@ How GitHub and git behave here, with sources:
     open" instead.
 
 4. **Merge `main` in when needed; never rebase.** Bring `main` into the
-   integration branch to resolve a conflict, or when the work needs something
-   `main` gained. The branch need not be up to date with `main` otherwise. It
-   goes through a pull request of its own:
+   integration branch to resolve a conflict, when the work needs something
+   `main` gained, and before the slow-gate run of step 5 when `main` gained
+   changes that can break what such a gate tests, so that the run tests what
+   will merge. What `main` gains after that run sends the branch back only
+   for a conflict. It goes through a pull request of its own:
 
     ```bash
     git fetch origin
@@ -170,10 +176,14 @@ How GitHub and git behave here, with sources:
 5. **Finish with a merge commit.** Before merging the final pull request,
    check that no child pull request is still open: once the merged branch is
    deleted, GitHub retargets open children to `main`. Merge `main` in first
-   when step 4 asks for it. Repair a break with a further pull request into
-   the branch, which restacks nothing. Once the final pull request's CI is
-   green and it is self-reviewed as below, the owner merges it with
-   **Create a merge commit**, never with squash.
+   when step 4 asks for it. Then run each slow gate of `AGENTS.md`, Hard PR
+   Acceptance Gates, 7, on the branch: for most children this is its first
+   run. Repair a break with a further pull request into the branch, which
+   restacks nothing; to find the child that brought it, run the failing test
+   on the children's commits. Run the gate again after a repair. Once that
+   run and the final pull request's CI are green and it is self-reviewed as
+   below, the owner merges it with **Create a merge commit**, never with
+   squash.
 
     A pull request for one issue is squashed to drop its small fixes and
     review rounds, which leaves one commit on `main` per clearly defined piece
