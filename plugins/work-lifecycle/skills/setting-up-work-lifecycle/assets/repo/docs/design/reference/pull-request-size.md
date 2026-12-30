@@ -157,8 +157,8 @@ same numbers.
   a time", keeping inspection "under 500 LOC per hour", and sessions under 60
   minutes; it expects "a review of 200-400 LOC over 60 to 90 minutes" to
   yield "70-90% defect discovery". It attributes this to "a SmartBear study
-  of a Cisco Systems programming team", but states none of that study's own
-  figures. [source: smartbear-best-practices]
+  of a Cisco Systems programming team" but says nothing of that study's
+  size or duration. [source: smartbear-best-practices]
 - The Cisco study itself (10 months, 2,500 reviews, 3.2 million lines, 50
   developers) measures how well reviewers read, not whether large changes
   ship more defects. [unverified] The primary write-up (Cohen, StickyMinds,
@@ -195,9 +195,12 @@ same numbers.
 - Across 100 popular GitHub repositories (826,259 pull requests) the median
   pull request changes 22 source lines (mean 584, outliers included), and
   the paper cites an earlier analysis of many GitHub repositories (Gousios
-  et al., 2014) at a median of 20 lines. Its 100 repositories' medians
-  "differ by approximately two times"; in the industrial and open-source
-  projects of earlier literature, medians "differ by orders of magnitude".
+  et al., 2014) at a median of 20 lines. The paper writes "Median values
+  differ by approximately two times, and the mean differs by orders of
+  magnitude" of its own data with and without outliers. The sentence
+  "actual median code change size differs by orders of magnitude across
+  projects in practice" is its reading of the industrial and open-source
+  projects in earlier literature.
   [source: kudrjavets-2022]
 - LinearB's benchmark over more than 8.1 million pull requests rates "PR
   Size" under 100 code changes as Elite, 100-155 Good, 156-228 Fair and over
@@ -209,9 +212,10 @@ same numbers.
   comments per changed line; the least-reverted band was 25-50 lines, and
   the author recommended a 50-line median with a 25-100 line range.
   Correlational, on a user base that skews small. [unverified] The post
-  returned HTTP 404 on 2026-12-16; Graphite's guides still repeat the 40%
-  figure against 250-line changes, but no primary text was read. The rule
-  does not adopt the figure.
+  returned HTTP 404 on 2026-12-16 and again on 2026-12-27. The pass of
+  2026-12-16 noted that Graphite's guides still repeat the 40% figure
+  against 250-line changes; no primary text was read then or since. The
+  rule does not adopt the figure.
 
 ### What size does to human review
 
@@ -228,9 +232,11 @@ same numbers.
   "could only be enabled by smaller changes to review".
   [source: sadowski-2018]
 - Size does not buy merge speed: on the GitHub data, "the strength of the
-  relation is weak (rs = 0.26)" between pull request size and time to
-  merge, with no significant difference by weekday, language or
-  affiliation, and a replication on Gerrit and Phabricator projects finds
+  relation is weak (rs = 0.26, p < .001)" between pull request size and
+  time to merge. However the pull requests are partitioned (day of
+  creation, language, affiliation), "the data shows no significant
+  correlation" between size and time to merge, and a replication on Gerrit
+  and Phabricator projects finds
   "a weak correlation to time-to-accept and time-to-merge". Smallness is a
   review-quality lever, not a throughput lever. [source: kudrjavets-2022]
 - Google's reasons for small changes are reviewer thoroughness ("important
