@@ -33,7 +33,7 @@ Project-owned skills follow the same shape: a directory under `.agents/skills/` 
 
 ## Hard PR Acceptance Gates
 
-Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, every gate below but the slow ones of gate 7 in one run, judges finished work; find out what is wrong with narrower checks:
+Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, every gate below but the slow ones of gate 7, in one run, judges finished work; find out what is wrong with narrower checks:
 
 - **While building**, run the tests of what you touch, and the type check of the part you change.
 - **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have an agent that did not write the change (a subagent, a new session, or one that the session that started you starts) run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes. Never run it on a change you wrote yourself: where no such agent can be started, leave the change unpushed and tell the owner that it waits for a review (the skill's "Who runs it"). Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.

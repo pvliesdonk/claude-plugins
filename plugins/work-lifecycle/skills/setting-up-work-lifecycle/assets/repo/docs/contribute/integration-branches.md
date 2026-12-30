@@ -138,7 +138,7 @@ How GitHub and git behave here, with sources:
    `main` gained, and before the slow-gate run of step 5 when `main` gained
    changes that can break what such a gate tests, so that the run tests what
    will merge. The branch need not be up to date with `main` otherwise, and
-   after that run only a conflict sends it back for what `main` gains. The
+   after that run only a conflict sends it back for what `main` gains.
    After such a merge, run the gate again only when what came in, or its
    resolution, reaches what the gate tests. The merge goes through a pull
    request of its own:
@@ -152,15 +152,16 @@ How GitHub and git behave here, with sources:
     What the merge brings in was reviewed on its way into `main`, so this pull
     request gets no hosted review, and the size limits do not apply to it.
     Before each push, have what nobody has read yet self-reviewed (the
-    `self-reviewing` skill, "Who runs it"): the conflicts the
-    merge resolved by hand, and any commit added on top of the merge, to turn
-    CI green for one. Git 2.36 and later shows both:
+    `self-reviewing` skill, "Who runs it"): the conflicts the merge resolved
+    by hand, and any commit added on top of the merge, to turn CI green for
+    one. Git 2.36 and later shows both:
 
     ```bash
     git log --first-parent --remerge-diff -p origin/integration/<name>..sync/<name>
     ```
 
-    The reviewer records that review, which the pre-push hook asks for. Then push the
+    The reviewer records that review, which the pre-push hook asks for. Then
+    push the
     branch, and open the pull request from `sync/<name>` into
     `integration/<name>`:
 
@@ -186,9 +187,10 @@ How GitHub and git behave here, with sources:
    restacks nothing; to find the child that brought it, run the failing test
    on the children's commits. Run the gate again after a repair, and state
    the commit and the result of the last run in the final pull request's
-   body. Once that run, where there is a slow gate, and the final pull
-   request's CI are green and it is self-reviewed as below, the owner merges
-   it with **Create a merge commit**, never with squash.
+   body; after a merge of `main` that needed no new run (step 4), that
+   commit is not the tip. Once that run, where there is a slow gate, and the
+   final pull request's CI are green and it is self-reviewed as below, the
+   owner merges it with **Create a merge commit**, never with squash.
 
     A pull request for one issue is squashed to drop its small fixes and
     review rounds, which leaves one commit on `main` per clearly defined piece

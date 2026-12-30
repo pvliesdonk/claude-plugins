@@ -82,9 +82,10 @@ The numbers and their sources: `docs/design/reference/pull-request-size.md`.
 ### 4. Open the pull request as a draft
 
 Open the PR in the same repo as its issue, always as a draft, then follow
-`CONTRIBUTING.md`'s "Pull requests" section: first run the gates and get the review of the
-`self-reviewing` skill that `AGENTS.md`, "Hard PR Acceptance Gates", asks of
-the push, and fill every section of the PR template.
+`CONTRIBUTING.md`'s "Pull requests" section: first run the gates and get
+the review of the `self-reviewing` skill that `AGENTS.md`, "Hard PR
+Acceptance Gates", asks of the push, and fill every section of the PR
+template.
 
 Pick the base branch before creating the PR: when the work belongs to a
 stack, a milestone or a feature of several PRs that runs on an integration

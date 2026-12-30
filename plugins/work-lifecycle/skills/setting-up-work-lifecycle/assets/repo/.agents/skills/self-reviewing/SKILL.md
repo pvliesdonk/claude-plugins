@@ -42,9 +42,11 @@ stop at, so a review by the author misses findings and still reports
   skill, and nothing of your own about why the diff is right: that account
   is what it must not inherit. Take its report, fix or justify each
   finding, and send the fixes back ("Converge, then stop").
-- **You did not write the change** (you were started to review it, or asked
-  to review another's): you are that agent. Run the phases below, and fix
-  nothing yourself.
+- **You did not write the change, and neither planned it nor instructed its
+  author** (you were started to review it, or asked to review another's):
+  you are that agent. Run the phases below, and fix nothing yourself.
+- **You started the agent that wrote the change:** start the reviewer; do
+  not review.
 - **You wrote the change, cannot start another agent, and an agent started
   you** (a builder of one PR of a stack, say): report the range to that
   agent and ask it to start the reviewer, in your worktree. It passes you
@@ -281,10 +283,10 @@ reader knows what this review is not.
 
 1. The author fixes each blocker and important, or writes its
    justification — one honest sentence in the PR body, addressed to the
-   human reviewer, saying why the code is right as it stands.
-   The fixes go back to the same reviewer where it can be resumed;
-   otherwise to a new one, with the earlier report and the fix commits and
-   still nothing of the author's reasoning.
+   human reviewer, saying why the code is right as it stands. The fixes go
+   back to the same reviewer where it can be resumed; otherwise to a new
+   one, with the earlier report and the fix commits and still nothing of
+   the author's reasoning.
 2. The reviewer re-verifies what was fixed, narrowly: the check that
    confirmed the finding now confirms the fix. It re-walks affected
    charters in full only if the fixes reshaped the diff. It copies each
@@ -302,7 +304,7 @@ reviewer records the review of the commit to be pushed, by piping the
 report into `uv run python -m scripts.check_self_review --record`. The
 record is of `HEAD` and stays in this clone, which is why the reviewer
 works in the worktree of the change. The author never pipes a report in,
-the reviewer's neither. After a handoff in step 3, record nothing; the
+also not the reviewer's. After a handoff in step 3, record nothing; the
 human decides. The pre-push hook refuses a push of any other commit, so
 every later commit needs a new review and record, by the reviewer.
 

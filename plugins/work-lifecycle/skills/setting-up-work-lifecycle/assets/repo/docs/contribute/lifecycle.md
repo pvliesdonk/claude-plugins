@@ -76,8 +76,8 @@ nothing blocks them, also when their answer ships as a pull request. The
   lists them as one stack.
 - **A self-review that does not converge** leaves the pull request a draft, or
   unopened. The agent hands the remaining findings to the owner, as the
-  `self-reviewing` skill says, and starts no pull request above it. So does
-  a change that no other agent could review: it stays unpushed until the
+  `self-reviewing` skill says, and starts no pull request above it.
+- **A change that no other agent could review** stays unpushed until the
   owner has it reviewed.
 - **When `main` moves, a settled pull request stays settled**, and merges as it
   is. Only a conflict with `main`, or a stack GitHub refuses to merge until it
