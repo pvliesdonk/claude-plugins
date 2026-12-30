@@ -24,7 +24,7 @@ Skills live under `.agents/skills/`; Claude Code reads them through the `.claude
 - `grilling` — when a plan or decision needs questioning until every open choice is settled. It is copied from `mattpocock/skills`; do not edit it here.
 - `refining` — when turning a milestone into features, or getting an issue ready to build.
 - `shipping-prs` — when starting work on an issue, sizing a change before coding, opening a PR, marking one ready, or answering its hosted review.
-- `self-reviewing` — before opening a PR, marking one ready, or pushing further commits to a branch with an open PR: self-review the cumulative diff.
+- `self-reviewing` — before opening a PR, marking one ready, or pushing further commits to a branch with an open PR: an agent that did not write the change reviews the cumulative diff.
 - `stacking-prs` — when work ships as several dependent PRs (a stack): plan it, start and push each PR when its step 2 allows, link the chain as a GitHub stack, and restack it.
 - `roadmapping` — when charting or revisiting the roadmap index or a milestone; before planning work that spans PRs.
 - `researching-references` — when a change depends on how something outside the repo behaves (a markdown dialect, git, a file format, a vendor API) and `docs/design/reference/` has no current page for it.
@@ -33,11 +33,11 @@ Project-owned skills follow the same shape: a directory under `.agents/skills/` 
 
 ## Hard PR Acceptance Gates
 
-Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, every gate below in one run, judges finished work; find out what is wrong with narrower checks:
+Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, gates 1 to 6 in one run, judges finished work; find out what is wrong with narrower checks:
 
 - **While building**, run the tests of what you touch, and the type check of the part you change.
-- **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have a subagent that did not write the change run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes; where you cannot start one, run the skill yourself and say so in the report's coverage line. Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.
-- **Before a push of documentation or comments alone, or of a restack without conflicts**, run the self-review and leave the gates to CI, which runs on every push to a PR; gate 7 says when a gate that CI leaves out runs. For documentation, also run the tests that read the files you changed.
+- **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have a subagent that did not write the change run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes. Never run it on a change you wrote yourself: where you cannot start such an agent, leave the change unpushed and tell the owner that it waits for a review (the skill's "Who runs it"). Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.
+- **Before a push of documentation or comments alone, or of a restack without conflicts**, have the self-review run in the same way and leave the gates to CI, which runs on every push to a PR; gate 7 says when a gate that CI leaves out runs. For documentation, also run the tests that read the files you changed.
 
 The gates:
 
@@ -47,9 +47,9 @@ The gates:
 4. Patch coverage ≥ 90% on the lines the PR adds or changes: @@FILL:gate-coverage@@; the gate is a floor: cover each new or changed behaviour with a test that would fail if the behaviour broke.
 5. Docs: `README.md` and `docs/**` reflect every user-facing change in the same commit (Documentation Discipline below).
 6. The rest: @@FILL:gate-all@@.
-7. Slow gates, which take too long for every push and which CI leaves out of a pull request: @@FILL:gate-slow@@. Where such a gate runs depends on what a late find costs:
-   - On a PR to `main` or higher in a stack on it, an integration branch's final PR aside, run it before a push whose changes can break what it tests, because its next run is after the merge.
-   - On a PR to an integration branch or higher in its stack, run it before a push that changes the part it tests itself. For everything else it runs once, on the integration branch before its final PR merges (`docs/contribute/integration-branches.md`, step 5), where a further PR repairs a break and nothing needs a restack.
+7. Slow gates, which take too long for every push and which CI leaves out of a pull request: @@FILL:gate-slow@@. The pull request that adds one puts its command here and names its paths in the two cases. Where such a gate runs depends on what a late find costs:
+   - On a PR to `main` or higher in a stack on it, an integration branch's final PR aside, run each before a push whose changes reach the part the gate tests or anything that part depends on, because nothing runs it again before the merge.
+   - On a PR to an integration branch or higher in its stack, run each before a push that changes the part the gate tests directly, not only something that part depends on. For everything else it runs once, on the integration branch before its final PR merges (`docs/contribute/integration-branches.md`, step 5), where a further PR repairs a break and nothing needs a restack.
 
 A review from another workflow (a plan executor's reviewer, a code-review skill or command) does not replace the `self-reviewing` skill; run the skill as well.
 

@@ -3,9 +3,9 @@ name: self-reviewing
 description: >-
   Use before opening a pull request, marking one ready for review, or
   pushing further commits to a branch with an open pull request — or when
-  asked to review a diff or a PR. Reviews the cumulative diff against the
-  project's written commitments and reports evidence-grounded findings;
-  works with any coding agent and needs no hosted model workflow.
+  asked to review a diff or a PR. An agent that did not write the change
+  reviews the cumulative diff against the project's written commitments and
+  reports evidence-grounded findings; needs no hosted model workflow.
 ---
 
 # Self-review
@@ -23,11 +23,34 @@ before the push.
 The review confirms preparation; it rarely discovers. Every criterion
 below is derived from files already open to you — the rules files, the
 diff, the code's own comments, the git history — so a clean first pass
-over a diff you wrote carefully is the normal outcome, not a lucky one.
+over a carefully written diff is the normal outcome, not a lucky one.
 
 The hosted review is not a second opinion. Its expected verdict is an
 immediate `Ready to merge`; `Actions required` means this review missed
 something.
+
+## Who runs it
+
+The agent that wrote the change never runs this review on it. An author
+reads what they meant to write, and explains away what a stranger would
+stop at, so a review by the author misses findings and still reports
+"clean".
+
+- **You wrote the change:** start an agent that did not, with a context of
+  its own (a subagent, or a new session). Give it the range and this skill,
+  and none of your reasoning about the change: an account of why the diff is
+  right is what it must not inherit. Take its report, fix or justify each
+  finding, and send the fixes back to it ("Converge, then stop").
+- **You were started to review:** you are that agent. Run the phases below,
+  and fix nothing yourself.
+- **You wrote the change and cannot start another agent:** do not run the
+  review and record nothing. Leave the change unpushed and tell the owner
+  that it waits for a review, which a new session can run. A review by its
+  author is not a weaker form of this one; it is the thing this rule
+  replaces.
+
+The same holds for every later push: a commit that fixes a finding is a
+change its author wrote.
 
 ## When to run
 
@@ -247,22 +270,22 @@ reader knows what this review is not.
 
 ## Converge, then stop
 
-1. Fix each blocker and important, or write its justification — one
-   honest sentence in the PR body, addressed to the human reviewer, saying
-   why the code is right as it stands.
-2. Re-verify what you fixed, narrowly: the check that confirmed the
-   finding now confirms the fix. Re-walk affected charters in full only if
-   the fixes reshaped the diff.
+1. The author fixes each blocker and important, or writes its
+   justification — one honest sentence in the PR body, addressed to the
+   human reviewer, saying why the code is right as it stands.
+2. The reviewer re-verifies what was fixed, narrowly: the check that
+   confirmed the finding now confirms the fix. It re-walks affected
+   charters in full only if the fixes reshaped the diff.
 3. If a second fix round still surfaces new blockers or importants, stop
    reviewing and hand the remainder to the human: the findings so far,
    what you fixed, what still surfaces, and your best reading of why.
    That handoff is this skill working as designed — the human decides
    with full information, which is precisely what a review is for.
 
-Once every finding is fixed or justified and the fixes are committed,
-record the review of the commit you will push, by piping the report into
-`uv run python -m scripts.check_self_review --record`. After a handoff in step 3,
-record nothing; the human decides. The pre-push hook refuses a push of any
+Once every finding is fixed or justified and the fixes are committed, the
+reviewer records the review of the commit to be pushed, by piping the
+report into `uv run python -m scripts.check_self_review --record`. After a
+handoff in step 3, record nothing; the human decides. The pre-push hook refuses a push of any
 other commit, so review and record again after every later commit.
 
 Then push. The post-push reviewers — human or hosted — see a diff that

@@ -137,8 +137,9 @@ How GitHub and git behave here, with sources:
    integration branch to resolve a conflict, when the work needs something
    `main` gained, and before the slow-gate run of step 5 when `main` gained
    changes that can break what such a gate tests, so that the run tests what
-   will merge. What `main` gains after that run sends the branch back only
-   for a conflict. It goes through a pull request of its own:
+   will merge. The branch need not be up to date with `main` otherwise, and
+   after that run only a conflict sends it back for what `main` gains. The
+   merge goes through a pull request of its own:
 
     ```bash
     git fetch origin
@@ -180,10 +181,11 @@ How GitHub and git behave here, with sources:
    Acceptance Gates, 7, on the branch: for most children this is its first
    run. Repair a break with a further pull request into the branch, which
    restacks nothing; to find the child that brought it, run the failing test
-   on the children's commits. Run the gate again after a repair. Once that
-   run and the final pull request's CI are green and it is self-reviewed as
-   below, the owner merges it with **Create a merge commit**, never with
-   squash.
+   on the children's commits. Run the gate again after a repair, and state
+   the commit and the result of the last run in the final pull request's
+   body. Once that run, where there is a slow gate, and the final pull
+   request's CI are green and it is self-reviewed as below, the owner merges
+   it with **Create a merge commit**, never with squash.
 
     A pull request for one issue is squashed to drop its small fixes and
     review rounds, which leaves one commit on `main` per clearly defined piece
@@ -205,8 +207,9 @@ How GitHub and git behave here, with sources:
 
 The final pull request gets no hosted review: its whole diff against `main`
 is too large to review, and each child was reviewed, at a size that can be, on
-its way in. It is settled on green CI and on a self-review (the
-`self-reviewing` skill) of what the children's reviews could not see:
+its way in. It is settled on green CI, on the slow-gate run of step 5 where
+there is a slow gate, and on a self-review (the `self-reviewing` skill) of
+what the children's reviews could not see:
 
 - **Conflict resolutions.** Each merge of `main` into the branch may have
   resolved conflicts by hand. Git 2.36 and later shows exactly those
