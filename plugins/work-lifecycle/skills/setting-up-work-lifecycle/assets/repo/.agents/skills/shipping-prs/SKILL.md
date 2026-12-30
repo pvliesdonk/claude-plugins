@@ -82,7 +82,7 @@ The numbers and their sources: `docs/design/reference/pull-request-size.md`.
 ### 4. Open the pull request as a draft
 
 Open the PR in the same repo as its issue, always as a draft, then follow
-`CONTRIBUTING.md`'s "Pull requests" section: first run the gates and the
+`CONTRIBUTING.md`'s "Pull requests" section: first run the gates and get the review of the
 `self-reviewing` skill that `AGENTS.md`, "Hard PR Acceptance Gates", asks of
 the push, and fill every section of the PR template.
 
@@ -125,8 +125,9 @@ or answered and CI is green on the latest commit.
   so yourself where that comment is missing. The PR is then settled once CI
   is green, and the owner merges it, also into an `integration/` branch.
 - **A PR from an `integration/` or `sync/` branch gets no hosted review.** It
-  is settled on green CI and on the self-review
-  `docs/contribute/integration-branches.md` describes for it.
+  is settled on green CI and on the self-review, and for the final one the
+  slow-gate run, that `docs/contribute/integration-branches.md` describes
+  for it.
 
 Once it is settled:
 

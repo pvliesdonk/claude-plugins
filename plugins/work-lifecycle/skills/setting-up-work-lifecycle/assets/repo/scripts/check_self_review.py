@@ -127,9 +127,10 @@ def check(pre_push_input: str) -> int:
         )
     if missing:
         sys.stderr.write(
-            "Run the self-reviewing skill on the branch's whole diff against its "
-            "base. Once every finding is fixed or justified and committed, it "
-            "records the review of that commit, and the push passes.\n"
+            "Have an agent that did not write the change run the self-reviewing "
+            "skill on the branch's whole diff against its base. Once every "
+            "finding is fixed or justified and committed, that agent records "
+            "the review of that commit, and the push passes.\n"
             "Pushing without a record (the skill says when that is right): "
             f"{SKIP_HINT}\n"
         )

@@ -14,19 +14,19 @@ A stack is a chain of dependent pull requests, each based on the branch of the o
 
 - Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` or the integration branch the plan names for the bottom PR, the branch below for every other.
 - Size each PR by the `shipping-prs` skill's "Size the change before coding" step.
-- End every PR's section with this task: run the gates and the `self-reviewing` skill, against the PR's base, as `AGENTS.md`, "Hard PR Acceptance Gates", says, fix or justify every finding, wait until the PR below is settled, push, open the PR as a draft with the section's base, add it to the stack from the second PR on (step 3), and take it through the `shipping-prs` skill, steps 5 and 6, until it is settled.
+- End every PR's section with this task: run the gates and get the review of the `self-reviewing` skill, against the PR's base, as `AGENTS.md`, "Hard PR Acceptance Gates", says, fix or justify every finding, wait until the PR below is settled, push, open the PR as a draft with the section's base, add it to the stack from the second PR on (step 3), and take it through the `shipping-prs` skill, steps 5 and 6, until it is settled.
 - Mark a section started when its builder starts, and done once its PR is settled. After a compaction, re-read the plan and resume at the first section not done.
 
 ## 2. Build from the bottom up
 
 - **With one subagent per PR**, start the next subagent once the PR below is self-reviewed and pushed, on a branch from that pushed branch and in a git worktree of its own. It need not wait for CI and the hosted review below, because the self-review leaves only a low chance of a change, and the subagent that built that PR still has the context to make it.
 - **Push a PR only once the PR below is settled** (the `shipping-prs` skill, step 6), because a change below costs a restack and a full CI run for every PR already pushed above it, and no CI run for a local branch. So at most one PR below is unsettled.
-- **When the PR below gains a commit before you push**, rebase your local branch on its pushed branch before your own self-review and full gate, so that both judge what you will push. When they ran already, rebase and run the review again; the full gate only after a conflict.
+- **When the PR below gains a commit before you push**, rebase your local branch on its pushed branch before the self-review and your full gate, so that both judge what you will push. When they ran already, rebase and have the review run again; the full gate only after a conflict.
 - **Building the stack alone, without subagents**, start the next PR only when the current one is settled, not on a local branch either, because once you have built a second you can no longer answer the review of the first.
-- The session that started the subagents keeps the plan, waits for CI and the hosted review, sends each finding to the subagent that built that PR, and tells the subagent above when the PR below gained a commit and when it is settled.
-- Run the `self-reviewing` skill on each PR against its own base. A plan executor's own review step does not replace it, and one review over the whole stack is not a review of any PR in it.
+- The session that started the subagents keeps the plan, starts the reviewer of each PR when its builder asks for one (the `self-reviewing` skill, "Who runs it"), waits for CI and the hosted review, sends each finding to the subagent that built that PR, and tells the subagent above when the PR below gained a commit and when it is settled.
+- Have the `self-reviewing` skill run on each PR against its own base. A plan executor's own review step does not replace it, and one review over the whole stack is not a review of any PR in it.
 - Write `Stacked on #<PR below>` in each PR body. Close each issue from the PR that completes it, and write `Refs #<issue>` in the PRs before that one. A stack on an integration branch writes them the same way, and the final PR lists every `Closes` line as well.
-- When a lower PR needs a change, commit it on that PR's branch, restack the pushed PRs above (step 4), and run `self-reviewing` again on each of them before you push it: the `self-review` hook keys its record by commit, and a restack rewrites every commit above.
+- When a lower PR needs a change, commit it on that PR's branch, restack the pushed PRs above (step 4), and have `self-reviewing` run again on each of them before you push it: the `self-review` hook keys its record by commit, and a restack rewrites every commit above.
 
 ## 3. Make the chain a GitHub stack
 

@@ -33,10 +33,10 @@ Project-owned skills follow the same shape: a directory under `.agents/skills/` 
 
 ## Hard PR Acceptance Gates
 
-Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, gates 1 to 6 in one run, judges finished work; find out what is wrong with narrower checks:
+Nothing is released untested, and each check runs where what it finds is still cheap to repair. The full gate, every gate below but the slow ones of gate 7 in one run, judges finished work; find out what is wrong with narrower checks:
 
 - **While building**, run the tests of what you touch, and the type check of the part you change.
-- **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have a subagent that did not write the change run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes. Never run it on a change you wrote yourself: where you cannot start such an agent, leave the change unpushed and tell the owner that it waits for a review (the skill's "Who runs it"). Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.
+- **Before a push that changes anything but documentation or comments**, the push that opens the PR included, run the full gate once, on the commit you will push. Beside it, have an agent that did not write the change (a subagent, a new session, or one that the session that started you starts) run the `self-reviewing` skill on the cumulative diff, because an author misses or explains away their own mistakes. Never run it on a change you wrote yourself: where no such agent can be started, leave the change unpushed and tell the owner that it waits for a review (the skill's "Who runs it"). Fix or justify each finding, and have the fix reviewed as the skill's "Converge, then stop" says. When a fix changes more than documentation or comments, stop a gate that still runs and run it on the new commit.
 - **Before a push of documentation or comments alone, or of a restack without conflicts**, have the self-review run in the same way and leave the gates to CI, which runs on every push to a PR; gate 7 says when a gate that CI leaves out runs. For documentation, also run the tests that read the files you changed.
 
 The gates:
@@ -48,15 +48,15 @@ The gates:
 5. Docs: `README.md` and `docs/**` reflect every user-facing change in the same commit (Documentation Discipline below).
 6. The rest: @@FILL:gate-all@@.
 7. Slow gates, which take too long for every push and which CI leaves out of a pull request: @@FILL:gate-slow@@. The pull request that adds one puts its command here and names its paths in the two cases. Where such a gate runs depends on what a late find costs:
-   - On a PR to `main` or higher in a stack on it, an integration branch's final PR aside, run each before a push whose changes reach the part the gate tests or anything that part depends on, because nothing runs it again before the merge.
-   - On a PR to an integration branch or higher in its stack, run each before a push that changes the part the gate tests directly, not only something that part depends on. For everything else it runs once, on the integration branch before its final PR merges (`docs/contribute/integration-branches.md`, step 5), where a further PR repairs a break and nothing needs a restack.
+   - On a PR to `main` or higher in a stack on it, an integration branch's final PR aside, run it before a push whose changes reach the part the gate tests or anything that part depends on, because nothing runs it again before the merge.
+   - On a PR to an integration branch or higher in its stack, run it before a push that changes the part the gate tests itself; a change to something that part only depends on does not count. For everything else it runs once, on the integration branch before its final PR merges (`docs/contribute/integration-branches.md`, step 5), where a further PR repairs a break and nothing needs a restack.
 
-A review from another workflow (a plan executor's reviewer, a code-review skill or command) does not replace the `self-reviewing` skill; run the skill as well.
+A review from another workflow (a plan executor's reviewer, a code-review skill or command) does not replace the `self-reviewing` skill; have the skill run as well.
 
 ## Git Hooks
 
 - Install once per clone with @@FILL:hooks-install@@, which installs the hooks of `lefthook.yml`.
-- The `self-review` hook fails a push whose commit has no review recorded by the `self-reviewing` skill; clear it by running the skill, which records the review as its last step.
+- The `self-review` hook fails a push whose commit has no review recorded by the `self-reviewing` skill; clear it by having the skill run (its "Who runs it"); the reviewer records the review as its last step.
 - Fix a failing hook; never bypass it with `--no-verify`, because the same check fails in CI.
 
 ## Structural health

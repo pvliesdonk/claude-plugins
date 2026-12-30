@@ -139,7 +139,9 @@ How GitHub and git behave here, with sources:
    changes that can break what such a gate tests, so that the run tests what
    will merge. The branch need not be up to date with `main` otherwise, and
    after that run only a conflict sends it back for what `main` gains. The
-   merge goes through a pull request of its own:
+   After such a merge, run the gate again only when what came in, or its
+   resolution, reaches what the gate tests. The merge goes through a pull
+   request of its own:
 
     ```bash
     git fetch origin
@@ -149,7 +151,8 @@ How GitHub and git behave here, with sources:
 
     What the merge brings in was reviewed on its way into `main`, so this pull
     request gets no hosted review, and the size limits do not apply to it.
-    Before each push, self-review what nobody has read yet: the conflicts the
+    Before each push, have what nobody has read yet self-reviewed (the
+    `self-reviewing` skill, "Who runs it"): the conflicts the
     merge resolved by hand, and any commit added on top of the merge, to turn
     CI green for one. Git 2.36 and later shows both:
 
@@ -157,7 +160,7 @@ How GitHub and git behave here, with sources:
     git log --first-parent --remerge-diff -p origin/integration/<name>..sync/<name>
     ```
 
-    Record that self-review, which the pre-push hook asks for. Then push the
+    The reviewer records that review, which the pre-push hook asks for. Then push the
     branch, and open the pull request from `sync/<name>` into
     `integration/<name>`:
 

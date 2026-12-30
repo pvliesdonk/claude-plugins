@@ -66,7 +66,8 @@ nothing blocks them, also when their answer ships as a pull request. The
 | Settled | The hosted review has come, every finding of it but the nits is fixed or answered, and CI is green on the latest commit | It is merged | Owner into `main`, agent into an `integration/` branch | [integration branches](integration-branches.md), step 3 |
 
 - **A pull request from an `integration/` or `sync/` branch gets no hosted
-  review.** It is settled on green CI and on the self-review that
+  review.** It is settled on green CI and on the self-review, and for the
+  final one the slow-gate run, that
   [integration branches](integration-branches.md) describes for it.
 - **When the hosted review never comes**, because its run failed or the pull
   request changes the review workflow, green CI settles it (the `shipping-prs`
@@ -75,7 +76,9 @@ nothing blocks them, also when their answer ships as a pull request. The
   lists them as one stack.
 - **A self-review that does not converge** leaves the pull request a draft, or
   unopened. The agent hands the remaining findings to the owner, as the
-  `self-reviewing` skill says, and starts no pull request above it.
+  `self-reviewing` skill says, and starts no pull request above it. So does
+  a change that no other agent could review: it stays unpushed until the
+  owner has it reviewed.
 - **When `main` moves, a settled pull request stays settled**, and merges as it
   is. Only a conflict with `main`, or a stack GitHub refuses to merge until it
   is rebased, needs an update, once, just before the merge: by the owner

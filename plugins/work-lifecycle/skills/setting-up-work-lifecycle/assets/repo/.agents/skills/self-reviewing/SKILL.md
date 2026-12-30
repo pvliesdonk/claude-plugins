@@ -37,13 +37,21 @@ stop at, so a review by the author misses findings and still reports
 "clean".
 
 - **You wrote the change:** start an agent that did not, with a context of
-  its own (a subagent, or a new session). Give it the range and this skill,
-  and none of your reasoning about the change: an account of why the diff is
-  right is what it must not inherit. Take its report, fix or justify each
-  finding, and send the fixes back to it ("Converge, then stop").
-- **You were started to review:** you are that agent. Run the phases below,
-  and fix nothing yourself.
-- **You wrote the change and cannot start another agent:** do not run the
+  its own (a subagent, or a new session), in the worktree of the change at
+  the commit to push. Give it the range, the issue or PR number and this
+  skill, and nothing of your own about why the diff is right: that account
+  is what it must not inherit. Take its report, fix or justify each
+  finding, and send the fixes back ("Converge, then stop").
+- **You did not write the change** (you were started to review it, or asked
+  to review another's): you are that agent. Run the phases below, and fix
+  nothing yourself.
+- **You wrote the change, cannot start another agent, and an agent started
+  you** (a builder of one PR of a stack, say): report the range to that
+  agent and ask it to start the reviewer, in your worktree. It passes you
+  the report, and the fixes go back the same way. It starts a reviewer with
+  a context of its own and never reviews the change itself: it planned the
+  change and wrote your instructions.
+- **You wrote the change and no agent can be started for it:** do not run the
   review and record nothing. Leave the change unpushed and tell the owner
   that it waits for a review, which a new session can run. A review by its
   author is not a weaker form of this one; it is the thing this rule
@@ -128,7 +136,9 @@ sees — never "since my last push".
   On denial, look for an already-granted equivalent (an MCP call in place
   of a shell command, a sequential pass in place of a subagent fan-out);
   if none exists, skip that step or charter, name the gap in the report's
-  coverage line, and move on — never retry the same denied call.
+  coverage line, and move on — never retry the same denied call. This rule
+  is about the reviewer's own steps: an author who cannot start a reviewer
+  does not review ("Who runs it").
 - **Read-only.** The review changes nothing except the record it writes
   under the git directory when it converges: no checkouts, no stashes, no
   fixing-while-reviewing. Unrelated working-tree changes stay untouched.
@@ -156,9 +166,8 @@ before starting the next** — a charter's judgment should come from its own
 evidence, not from momentum built in the previous one. If your agent can
 dispatch isolated subagents, you may instead run one charter per subagent
 in parallel; that buys independence of judgment, not just speed. If
-dispatch is denied or unavailable, fall back to the one-at-a-time sequence
-above per the tool-denial ground rule — this invocation just runs
-single-agent.
+dispatch is denied or unavailable, fall back to walking them one at a time
+yourself, as the reviewer, per the tool-denial ground rule.
 
 **1. Written rules.** Load every rules file applicable to the changed
 files: `AGENTS.md` (and any nested ones on the changed paths),
@@ -213,9 +222,9 @@ Collect candidates generously in this phase; the next phase is the filter.
 Now switch sides completely: your job is to **disprove every candidate**,
 and a finding you fail to refute is the only kind you may report. If your
 agent supports it, run this phase in a fresh context that sees only the
-diff and the candidate list — a reviewer who did not write the change and
-did not find the issues is measurably harder on both. In a single context,
-make the switch explicit and hold it.
+diff and the candidate list — a context that did not find the issues is
+measurably harder on them. In a single context, make the switch explicit
+and hold it.
 
 For each candidate:
 
@@ -273,20 +282,29 @@ reader knows what this review is not.
 1. The author fixes each blocker and important, or writes its
    justification — one honest sentence in the PR body, addressed to the
    human reviewer, saying why the code is right as it stands.
+   The fixes go back to the same reviewer where it can be resumed;
+   otherwise to a new one, with the earlier report and the fix commits and
+   still nothing of the author's reasoning.
 2. The reviewer re-verifies what was fixed, narrowly: the check that
    confirmed the finding now confirms the fix. It re-walks affected
-   charters in full only if the fixes reshaped the diff.
-3. If a second fix round still surfaces new blockers or importants, stop
-   reviewing and hand the remainder to the human: the findings so far,
-   what you fixed, what still surfaces, and your best reading of why.
-   That handoff is this skill working as designed — the human decides
-   with full information, which is precisely what a review is for.
+   charters in full only if the fixes reshaped the diff. It copies each
+   justification into the report as written: the human judges it.
+3. If the review of a second fix round still reports new blockers or
+   importants, the reviewer stops and says so in its report. The author
+   counts the rounds, and hands the remainder to the human: the findings
+   so far, what was fixed, what still surfaces, and the reviewer's best
+   reading of why. That handoff is this skill working as designed — the
+   human decides with full information, which is precisely what a review
+   is for.
 
 Once every finding is fixed or justified and the fixes are committed, the
 reviewer records the review of the commit to be pushed, by piping the
-report into `uv run python -m scripts.check_self_review --record`. After a
-handoff in step 3, record nothing; the human decides. The pre-push hook refuses a push of any
-other commit, so review and record again after every later commit.
+report into `uv run python -m scripts.check_self_review --record`. The
+record is of `HEAD` and stays in this clone, which is why the reviewer
+works in the worktree of the change. The author never pipes a report in,
+the reviewer's neither. After a handoff in step 3, record nothing; the
+human decides. The pre-push hook refuses a push of any other commit, so
+every later commit needs a new review and record, by the reviewer.
 
 Then push. The post-push reviewers — human or hosted — see a diff that
 has already answered its own first round.
@@ -309,4 +327,5 @@ Do that only in these cases, and say so in the pull request:
   since been rebased onto a `main` that has it. (Before that rebase the
   branch has no `lefthook.yml`, and the hook passes it.)
 
-An agent never skips the hook to get past a review it has not finished.
+An agent never skips the hook to get past a review that is not finished, or
+that no other agent could run.
