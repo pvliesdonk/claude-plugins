@@ -65,6 +65,14 @@ whoever reconsiders it.
 - The action's security page ties the scrub to isolation: "On Linux runners
   with bubblewrap available, subprocesses additionally run with PID-namespace
   isolation." [source: action-security] ("Non-Write User Access")
+- The action describes its output `conclusion` as "Execution status of Claude
+  Code ('success' or 'failure')". [source: action-yml] (`outputs.conclusion`)
+  `claude-code-review.yml` reads it to tell a review that did not complete.
+  That the step succeeds with an empty `conclusion` when the action declines
+  to sign in, because the workflow differs from the default branch's copy, is
+  [unverified] here: it was read in the action's source for another
+  repository's reference, not for this page. A pull request that changes the
+  review workflow shows it.
 
 ## The action's commits
 

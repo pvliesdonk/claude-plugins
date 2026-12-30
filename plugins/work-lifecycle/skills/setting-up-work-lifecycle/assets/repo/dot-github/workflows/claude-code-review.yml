@@ -15,9 +15,17 @@
 # suite. Apart from its trigger and
 # its tools, this job is a close copy of claude.yml's.
 #
+# A review that cannot run never turns a pull request red. When the review
+# step did not complete, for lack of credit on the Claude subscription, a
+# failed sign-in or any other failure of that step, the job says so in a
+# comment on the pull request and ends green; the pull request is then settled
+# without a hosted review (the shipping-prs skill, step 6). A step before it
+# that fails, the checkout for one, ends the job red with the same comment.
+#
 # A pull request that changes this file gets no review from it: the action
 # runs a workflow only when it is identical to the copy on the default branch,
-# and otherwise ends green without doing anything.
+# and otherwise ends without doing anything. The job then leaves the same
+# comment.
 name: Claude Code Review
 
 on:
@@ -42,30 +50,37 @@ jobs:
     #   not sign in;
     # - a pull request a bot opened ready: the action refuses a run that a bot
     #   started;
-    # - a pull request from Renovate (renovate.json5), which Mend's hosted
-    #   Renovate app opens as renovate[bot] on a branch named renovate/...,
-    #   when both say so. A routine update merges itself once CI Success
-    #   passes; for a review of one that waits, comment `@claude review`. A
-    #   pull request opened by a person from a hand-made renovate/... branch
-    #   is reviewed. The app's own events are already skipped as a bot's; this
-    #   clause decides only when a person marks one of its pull requests
-    #   ready. Both signals guard against a mistake, not against someone with
-    #   push access.
+    # - a pull request from Renovate (renovate.json5), by its branch, which is
+    #   named renovate/... The name alone decides, because the account does
+    #   not: Mend's hosted app opens them as renovate[bot], and Renovate run
+    #   from a workflow with a person's token opens them under that person's
+    #   account. A routine update merges itself once CI Success passes; for a
+    #   review of one that waits, comment `@claude review`. A hand-made branch
+    #   named renovate/... gets no review either, so give it another name;
+    # - the final pull request of an integration branch, from
+    #   `integration/...`, and one from `sync/...`, which brings `main` into an
+    #   integration branch: each is too large to review, and every change in
+    #   it was reviewed in the pull request that made it
+    #   (docs/contribute/integration-branches.md).
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.sender.type != 'Bot' &&
-      !(startsWith(github.event.pull_request.head.ref, 'renovate/') &&
-        github.event.pull_request.user.login == 'renovate[bot]')
+      !startsWith(github.event.pull_request.head.ref, 'integration/') &&
+      !startsWith(github.event.pull_request.head.ref, 'sync/') &&
+      !startsWith(github.event.pull_request.head.ref, 'renovate/')
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    # These are the rights of the workflow's own token, which only checks out
-    # the code and reads CI results. Claude writes to the pull request as the
+    # Longer than the wait for CI and the review step together, so that the
+    # review step's own limit ends it, and the notice step still runs.
+    timeout-minutes: 90
+    # These are the rights of the workflow's own token, which checks out the
+    # code, reads CI results and posts the notice that the review did not
+    # come. Claude writes to the pull request as the
     # Claude GitHub App, whose rights are set where the app is installed, so
     # nothing here keeps it from pushing: see the grants below.
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write  # the notice that the review did not come
       issues: read
       actions: read
       id-token: write  # the action signs in as the app with it
@@ -110,7 +125,13 @@ jobs:
           done
           echo "CI on $SHA has not finished; reviewing anyway."
 
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
+      - name: Review
+        id: review
+        # A review that cannot run must not turn the job red. The step after
+        # this one reads how it ended.
+        continue-on-error: true
+        timeout-minutes: 45
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1
         env:
           # Without this the review ends before it has reported: Claude Code
           # puts review agents in the background, and the action stops reading
@@ -172,3 +193,30 @@ jobs:
           claude_args: |
             --allowedTools "Skill,Agent,Task,mcp__github_inline_comment__*,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(git show:*),@@FILL:review-allowed-commands@@"
             --disallowedTools "Edit,MultiEdit,Write,NotebookEdit,Bash(git add:*),Bash(git rm:*),Bash(git commit:*)"
+
+      # The review did not complete when the step failed or timed out, or when
+      # Claude Code reported no success. The second covers the action
+      # declining to sign in because this workflow differs from the default
+      # branch's copy: its step then succeeds with an empty `conclusion`. The
+      # job does not tell these apart. A step can fail after Claude posted its
+      # report, so the comment leaves a report with a verdict standing. Not on
+      # a cancelled run, which a newer review replaces. The action can also
+      # end with success and post nothing, which this step cannot see. The
+      # comment does not name Claude with an @, which would start claude.yml.
+      - name: Say that the review did not come
+        # A comment that cannot be posted must not turn the job red either.
+        continue-on-error: true
+        if: >-
+          !cancelled() &&
+          (
+            steps.review.outcome != 'success' ||
+            steps.review.outputs.conclusion != 'success'
+          )
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR" --repo "$REPO" --body "**The hosted review did not complete** for ${SHA:0:9} ([run]($RUN_URL)). Unless a report with a verdict is on this pull request, no hosted review came: the \`shipping-prs\` skill, step 6, says how it is settled. For a review, ask Claude in a comment here."
