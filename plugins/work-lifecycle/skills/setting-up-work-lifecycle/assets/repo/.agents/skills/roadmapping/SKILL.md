@@ -1,6 +1,6 @@
 ---
 name: roadmapping
-description: 'Chart and revisit multi-epic technical roadmaps that convey direction, order and known unknowns rather than precision. Use this whenever work spans more than one pull request or epic, when the order of work is not yet decided, when someone asks "what should we build first", "how do we sequence this", "what is the roadmap", or describes a large ambition with vague edges. Reach for this before any planning skill, because work not yet refined into a single ready feature will get false precision from writing-plans. Also use when returning to an existing roadmap to check whether reality has overtaken the plan. To turn a milestone into features, use the refining skill instead.'
+description: 'Chart and revisit multi-epic technical roadmaps that convey direction, order and known unknowns rather than precision. Use this whenever work spans more than one pull request or epic, when the order of work is not yet decided, when someone asks "what should we build first", "how do we sequence this", "what is the roadmap", or describes a large ambition with vague edges. Reach for this before any planning skill, because work not yet refined into a single ready feature will get false precision from writing-plans. Also use when returning to an existing roadmap to check whether reality has overtaken the plan. Also use when asked to refine a milestone or epic into feature issues. To get one filed issue ready, use the refining skill instead.'
 ---
 
 # Roadmapping
@@ -19,8 +19,8 @@ It is to plan at a declared resolution and defend it.
 ## The evidence rule
 
 This is the core of the skill and everything else follows from it. It governs
-charting and revisiting; refining looks its facts up first (the `refining`
-skill).
+charting and revisiting; refining a milestone or an issue looks its facts up
+first (*Refining a milestone* below, and the `refining` skill).
 
 **If you do not have hard evidence, you cannot be certain. It is not your job
 to obtain that evidence now.**
@@ -353,8 +353,55 @@ which document applies.
 
 ## Refining a milestone
 
-The `refining` skill turns a milestone into features and gets each of them
-to `ready`.
+Refinement turns a milestone description into a set of feature issues. This
+is ordinary agile refinement, not a novel ceremony, and calling it what it is
+helps reviewers know what they are looking at.
+
+Read `docs/contribute/lifecycle.md` first: it says what makes a question
+major and when an issue is `ready`. Then follow the `refining` skill ("The
+method", "Recording answers" and "Handing off"). Steps 1 to 3 of its method
+cover the whole milestone at once; steps 4 and 5 apply to each feature issue,
+whose body holds the recorded answers:
+
+- **Read what is there:** the milestone's index entry, its acceptance, its
+  closed research issues and the issues already filed in it.
+- **Look up the facts before you ask**, as step 2 says.
+- **Put every major question to the owner** with the `grilling` skill, across
+  the whole milestone at once. Without a major question, skip this step.
+- **File the features** with the `filing-issues` skill once the questions are
+  answered, and record the answers on each. Each starts without `ready`
+  until it meets the definition; label the ones that do, as step 5 says.
+
+This is where the evidence rule is under most pressure, because you now have
+to say something concrete per feature. Hold the line: features may be
+incomplete and left without `ready`. They may not be invented.
+
+- Use the repository's issue template if one exists. Read it first. Note that
+  issue forms are enforced in the web UI only and are bypassed by
+  `gh issue create`, so treat the template as a convention you follow
+  deliberately, and never assume the fields are present when reading back.
+- Set dependencies as you go (the `filing-issues` skill, step 5).
+- **Check for blockers outside this milestone.** This is the single most
+  commonly missed step, because you are looking at one milestone while the
+  blocker sits in another. Weaving across milestones is normal and expected.
+- **Check coverage against the acceptance criterion.** Would every feature
+  here closing actually satisfy it? Decomposition loses things quietly, and
+  this is the only moment the loss is cheap to spot. If there is a gap, add a
+  feature or record the shortfall; do not edit the criterion to fit.
+- Close the refinement issue only once that coverage check holds and every
+  major question that can be answered now has been.
+- Decide whether the milestone runs on an integration branch
+  (`docs/contribute/integration-branches.md`); record the choice on the
+  refinement issue, since it sets every PR's base branch. Each feature gets
+  pull requests of its own there, so record a dependency only where a
+  feature really needs the other.
+- Refinement may contradict the direction: you discover a feature here that
+  blocks a feature in an already-refined milestone. This is not a failure, it
+  is evidence overturning direction, and it is the event the roadmap exists to
+  surface. The graph wins. Rewrite the argument in the index; never bend the
+  graph to match the prose.
+
+Then run the review in `references/refinement-review.md` before finishing.
 
 ## Revisiting
 
