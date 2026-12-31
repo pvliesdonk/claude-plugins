@@ -14,7 +14,7 @@ A milestone is an epic. There is no separate epic object.
 
 | State | How it is recognised | Moves on when | Who | Skill |
 |---|---|---|---|---|
-| Charted | Its refinement issue is open | Its features cover the acceptance, and every major question that can be answered now has been | Agent, with the owner's answers | `refining` |
+| Charted | Its refinement issue is open | Its features cover the acceptance, and every major question that can be answered now has been | Agent, with the owner's answers | `roadmapping`, "Refining a milestone" |
 | Refined | It is open, its refinement issue is closed, and no other one is open | Its acceptance is met | Owner closes it | `roadmapping`, "Revisiting" |
 | Closed | Closed on GitHub | | | |
 

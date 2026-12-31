@@ -22,11 +22,11 @@ Skills live under `.agents/skills/`; Claude Code reads them through the `.claude
 - `repository-protection` — before changing rulesets, required checks, merge settings, or the protection workflow.
 - `filing-issues` — when filing an issue or writing up a finding worth tracking.
 - `grilling` — when a plan or decision needs questioning until every open choice is settled. It is copied from `mattpocock/skills`; do not edit it here.
-- `refining` — when turning a milestone into features, or getting an issue ready to build.
+- `refining` — when getting a filed issue ready to build.
 - `shipping-prs` — when starting work on an issue, sizing a change before coding, opening a PR, marking one ready, or answering its hosted review.
 - `self-reviewing` — before opening a PR, marking one ready, or pushing further commits to a branch with an open PR: an agent that did not write the change reviews the cumulative diff.
 - `stacking-prs` — when work ships as several dependent PRs (a stack): plan it, start and push each PR when its step 2 allows, link the chain as a GitHub stack, and restack it.
-- `roadmapping` — when charting or revisiting the roadmap index or a milestone; before planning work that spans PRs.
+- `roadmapping` — when charting or revisiting the roadmap index or a milestone, or turning a milestone into features; before planning work that spans PRs.
 - `researching-references` — when a change depends on how something outside the repo behaves (a markdown dialect, git, a file format, a vendor API) and `docs/design/reference/` has no current page for it.
 
 Project-owned skills follow the same shape: a directory under `.agents/skills/` plus a relative symlink in `.claude/skills/`.

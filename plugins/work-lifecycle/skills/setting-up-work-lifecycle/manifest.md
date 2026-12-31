@@ -11,12 +11,12 @@ nothing else that lies in `assets/repo/`: a tool's cache directory there is
 not an asset.
 
 ```text
-# roadmapping (also relies on lifecycle.md, under refining)
+# roadmapping (also relies on the refining skill's method and lifecycle.md, both under refining, and on the ready and refinement labels in labels.toml)
 .agents/skills/roadmapping/SKILL.md
 .agents/skills/roadmapping/references/gitlab.md
 .agents/skills/roadmapping/references/refinement-review.md
 docs/design/roadmap.md
-# refining (also relies on the ready and refinement labels in labels.toml)
+# refining (also relies on the ready label in labels.toml)
 .agents/skills/refining/SKILL.md
 docs/contribute/lifecycle.md
 docs/decisions/README.md

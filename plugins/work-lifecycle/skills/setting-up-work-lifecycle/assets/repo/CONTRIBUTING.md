@@ -49,9 +49,8 @@ into feature issues by its issue labelled `refinement`. Work that changes
 the project's behaviour or structure (a feature, a bug or decay) starts only
 from an issue labelled `ready`. The states and the definition of ready:
 [`docs/contribute/lifecycle.md`](docs/contribute/lifecycle.md). Before
-charting or revisiting a milestone, or `docs/design/roadmap.md`, read the
-`roadmapping` skill; before refining a milestone or an issue, the `refining`
-skill.
+charting, refining or revisiting a milestone, or `docs/design/roadmap.md`,
+read the `roadmapping` skill; before refining an issue, the `refining` skill.
 
 ## Agent-authored posts
 
