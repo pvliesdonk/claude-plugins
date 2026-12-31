@@ -1,12 +1,13 @@
 ---
-description: "The states a milestone, an issue and a pull request go through, how each is recognised, and when an issue is ready to build."
+description: "The states a milestone, an issue and a pull request go through, how each is recognised, when an issue is ready to build, and which kind of model each kind of work asks for."
 kind: reference
 ---
 
 # The lifecycle of work
 
 This page says what the states are and how to recognise them. The skills say
-how to move work from one to the next.
+how to move work from one to the next. Its last section says which kind of
+model each kind of work asks for.
 
 ## Milestone
 
@@ -114,3 +115,36 @@ open, it labels the issue and says so.
 **Depth follows distance.** An item far in the future is filed with its open
 questions and without `ready`. An item that is simple to finish now is
 finished now.
+
+## Which model does which work
+
+| Work | Skill | Kind of model |
+|---|---|---|
+| Charting or revisiting the roadmap, refining a milestone | `roadmapping` | The most capable model you can run, the one you keep for the hardest and longest-running work |
+| Getting one issue ready, outside a milestone's refinement | `refining` | A model for complex, multi-step coding work on its own, not one meant for lighter, well-scoped tasks |
+| Leading work that spans pull requests, alone or with a subagent per pull request | `stacking-prs`, for a stack | The same |
+| Working an issue | `shipping-prs` | The same |
+| Self-review | `self-reviewing` | The same, whoever starts the reviewer |
+
+- **On a lighter model than the work asks for,** stop before you start and
+  say which model you run on:
+  - **The owner can answer:** advise switching, and wait. Only the owner may
+    tell you to go on.
+  - **An agent started you:** hand the work back unstarted. That agent starts
+    it again on a model of the right kind, or asks the owner. When the owner
+    tells that agent to go on, it quotes the answer in your instructions, and
+    the answer counts as the owner's.
+  - **Nobody can answer:** do not start, and report that the work waits for
+    such a model.
+- **On a more capable model than the work asks for,** say so once and go on.
+- **When you start a subagent,** say in its instructions what kind of model
+  its work asks for, and name a model of that kind on the dispatch, so that
+  the subagent inherits none. Where your agent cannot name a model on a
+  dispatch, start the subagent only when the model it would inherit, as a
+  rule your own, is of that kind or more capable; otherwise do not start it,
+  and report that the work waits for such a model.
+- **Start a self-review on its kind of model, never a lighter one,** whether
+  you wrote the change, started the agent that wrote it, or hand one charter
+  of the review to a subagent.
+- **Inside the work on one issue,** the skill that plans and builds it may
+  give parts to a lighter model, the self-review excepted.

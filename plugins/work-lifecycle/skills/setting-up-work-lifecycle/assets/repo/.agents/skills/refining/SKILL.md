@@ -7,10 +7,20 @@ description: 'Get a filed issue ready to build. Use this when asked to refine an
 
 This skill gets one filed issue ready: the one that comes up next, or one
 the owner names. The states, the definition of ready and what makes a
-question major are in `docs/contribute/lifecycle.md`; the model and the stop
-rules are in the `roadmapping` skill. Read both first. Turning a whole
-milestone into feature issues is that skill's "Refining a milestone", which
-uses the method and the recording rules below.
+question major are in `docs/contribute/lifecycle.md`; the roadmap's model and
+its stop rules are in the `roadmapping` skill ("The model", "Stop rules").
+Read both first. Turning a whole milestone into feature issues is that
+skill's "Refining a milestone", which uses the method and the recording
+rules below.
+
+## The kind of model to run on
+
+Getting one issue ready, outside a milestone's refinement, asks for a model
+for complex, multi-step coding work on its own, not one meant for lighter,
+well-scoped tasks. On a lighter one, stop before you start, say which model
+you run on and advise switching; on a more capable one, say so once and go
+on. Whom to tell, and who may tell you to go on:
+`docs/contribute/lifecycle.md`, "Which model does which work".
 
 ## The method
 

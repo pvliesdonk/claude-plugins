@@ -62,6 +62,18 @@ stop at, so a review by the author misses findings and still reports
 The same holds for every later push: a commit that fixes a finding is a
 change its author wrote.
 
+The review asks for a model for complex, multi-step coding work on its own,
+not one meant for lighter, well-scoped tasks, whoever starts the reviewer
+(`docs/contribute/lifecycle.md`, "Which model does which work"):
+
+- **Starting a reviewer, or a subagent for part of the review:** say in its
+  instructions that the review asks for this kind of model, and name a model
+  of this kind on the dispatch, never a lighter one.
+- **Started as the reviewer on a lighter model:** stop before the first
+  phase, record nothing, and report which model you run on to the agent that
+  started you, or to the owner.
+- **On a more capable one:** say so once and go on.
+
 ## When to run
 
 - Before `gh pr create` (or your agent's equivalent) on a fresh branch.
@@ -167,7 +179,8 @@ body of prior commitment. Work them **one at a time, completing each
 before starting the next** — a charter's judgment should come from its own
 evidence, not from momentum built in the previous one. If your agent can
 dispatch isolated subagents, you may instead run one charter per subagent
-in parallel; that buys independence of judgment, not just speed. If
+in parallel, each on the kind of model "Who runs it" names; that buys
+independence of judgment, not just speed. If
 dispatch is denied or unavailable, fall back to walking them one at a time
 yourself, as the reviewer, per the tool-denial ground rule.
 
@@ -223,10 +236,10 @@ Collect candidates generously in this phase; the next phase is the filter.
 
 Now switch sides completely: your job is to **disprove every candidate**,
 and a finding you fail to refute is the only kind you may report. If your
-agent supports it, run this phase in a fresh context that sees only the
-diff and the candidate list — a context that did not find the issues is
-measurably harder on them. In a single context, make the switch explicit
-and hold it.
+agent supports it, run this phase in a fresh context, on the kind of model
+"Who runs it" names, that sees only the diff and the candidate list — a
+context that did not find the issues is measurably harder on them. In a
+single context, make the switch explicit and hold it.
 
 For each candidate:
 

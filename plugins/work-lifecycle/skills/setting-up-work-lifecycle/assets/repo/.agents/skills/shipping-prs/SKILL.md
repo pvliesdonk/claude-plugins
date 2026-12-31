@@ -12,8 +12,16 @@ description: >-
 
 `CONTRIBUTING.md` holds the agent-post footer; `AGENTS.md` and
 `.github/PULL_REQUEST_TEMPLATE.md` hold the PR rules. This skill adds the
-order of operations, the sizing procedure and its limits; it states none
-of the other rules itself.
+order of operations, the sizing procedure and its limits, and the kind of
+model the work asks for; it states none of the other rules itself.
+
+Working an issue asks for a model for complex, multi-step coding work on its
+own, not one meant for lighter, well-scoped tasks. On a lighter one, stop
+before you start, say which model you run on and advise switching; on a more
+capable one, say so once and go on. Whom to tell, and who may tell you to go
+on: `docs/contribute/lifecycle.md`, "Which model does which work". The
+skill you plan and build the issue with may give parts of that work to a
+lighter model, the self-review excepted.
 
 ## Procedure
 
