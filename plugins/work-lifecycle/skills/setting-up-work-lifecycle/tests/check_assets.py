@@ -6,7 +6,7 @@ an issue number of the repository they came from, a path that names nothing
 after an install, a fact slot the manifest does not list, a file that does not
 parse, a file whose name makes a tool act on it where it is stored, an asset
 that lacks its description of a kind of model, and the name of a Claude, GPT
-or Gemini model.
+or Gemini model. It also holds the plugin's hook to the two descriptions.
 
 Usage, from the root of the catalogue::
 
@@ -118,6 +118,12 @@ MODEL_PHRASES = {
     ),
 }
 
+# The plugin's hook says which Claude Code model each description means, so
+# it carries both, word for word, each with its model: the aliases below, in
+# the order of MODEL_PHRASES.
+HOOK = "hooks/model-kinds.sh"
+HOOK_MODELS = ("fable", "opus")
+
 GRILLING = ".agents/skills/grilling/SKILL.md"
 GRILLING_SHA256 = "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb"
 
@@ -199,6 +205,7 @@ def problems(root: Path) -> list[str]:
         *unparsable(root),
         *changed_grilling(root),
         *model_phrases(root),
+        *hook_phrases(PLUGIN),
         *model_names(root),
     ]
 
@@ -258,6 +265,18 @@ def model_phrases(root: Path) -> list[str]:
             if phrase.lower() not in " ".join(text.split()).lower():
                 found.append(f'{name}:1: model phrases: lacks "{phrase}"')
     return found
+
+
+def hook_phrases(plugin: Path) -> list[str]:
+    """Report a description that the plugin's hook lacks or maps to another model."""
+    path = plugin / HOOK
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    flat = " ".join(text.split()).lower()
+    return [
+        f"{HOOK}:1: model phrases: lacks \"'{phrase}' is the model {model}\""
+        for phrase, model in zip(MODEL_PHRASES, HOOK_MODELS, strict=True)
+        if f"'{phrase}' is the model {model}".lower() not in flat
+    ]
 
 
 def model_names(root: Path) -> list[str]:
