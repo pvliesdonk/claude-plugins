@@ -14,8 +14,35 @@ forms, scripts, hooks, workflows and rulesets they rely on.
 Then, in the repository to set up, ask for it: "set up the workflow, issues,
 pull requests and reviews". The plugin's one skill,
 `setting-up-work-lifecycle`, copies everything into the repository on a
-branch. From then on the repository owns its copies: nothing runs from the
-plugin, and nothing keeps the copies in step with it.
+branch. From then on the repository owns its copies: the plugin never changes
+them, and nothing keeps them in step with it.
+
+## What the plugin adds in Claude Code
+
+The installed skills name no model. They describe which kind of model each
+kind of work asks for (`docs/contribute/lifecycle.md`, "Which model does which
+work"), so that they hold for any coding agent. While the plugin is enabled,
+it says what those descriptions mean in Claude Code:
+
+- **A hook** speaks at the start of a session and of every subagent, in a
+  repository that has the kit's `roadmapping` skill. It says that the most
+  capable model is `fable` and that the model for complex coding work is
+  `opus`, and it names the two agents below. It never says which model a
+  session runs on.
+- **`work-lifecycle:builder`** builds one pull request of a ready issue. It
+  runs on `opus` and starts with the repository's `shipping-prs` and
+  `stacking-prs` skills loaded.
+- **`work-lifecycle:reviewer`** self-reviews a change it did not write. It
+  runs on `opus` and starts with the repository's `self-reviewing` skill
+  loaded.
+
+Both agents follow the repository's rules and add none. Charting the roadmap,
+refining and leading a stack have no agent: they run in the main session,
+where `/model` changes the model.
+
+None of this is copied into a repository. Without the plugin, or in another
+coding agent, the skills work the same and the agent picks the model from the
+description. `evals/README.md` says how both were tested and what came out.
 
 ## Why it exists
 
@@ -101,5 +128,6 @@ It reports what must not be in them: a name or issue number of the repository
 they came from, a path that names nothing after an install, a fact slot the
 manifest does not list, a file that does not parse, the name of a Claude, GPT
 or Gemini model. It also reports an asset that lacks its description of a
-kind of model. With `--assemble DIR` it builds the installed tree in `DIR`,
+kind of model, and a hook that does not give each description its model. With
+`--assemble DIR` it builds the installed tree in `DIR`,
 where the scripts' own tests can run.
