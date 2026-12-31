@@ -99,5 +99,7 @@ uv run --with pyyaml python plugins/work-lifecycle/skills/setting-up-work-lifecy
 
 It reports what must not be in them: a name or issue number of the repository
 they came from, a path that names nothing after an install, a fact slot the
-manifest does not list, a file that does not parse. With `--assemble DIR` it
-builds the installed tree in `DIR`, where the scripts' own tests can run.
+manifest does not list, a file that does not parse, the name of a Claude, GPT
+or Gemini model. It also reports an asset that lacks its description of a
+kind of model. With `--assemble DIR` it builds the installed tree in `DIR`,
+where the scripts' own tests can run.

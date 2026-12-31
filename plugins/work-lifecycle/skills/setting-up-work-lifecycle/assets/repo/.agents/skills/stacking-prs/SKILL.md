@@ -10,6 +10,8 @@ A stack is a chain of dependent pull requests, each based on the branch of the o
 
 `AGENTS.md`, "PR Discipline", says when a stack goes on an integration branch instead of `main`; when you cannot tell yet whether three PRs will hold the whole of the work, use an integration branch. There, a stack holds one issue: merge it before you start the next issue that needs it (`docs/contribute/integration-branches.md`, step 3).
 
+Leading a stack, alone or with a subagent per PR, asks for a model for complex, multi-step coding work on its own, not one meant for lighter, well-scoped tasks. On a lighter one, stop before you start, say which model you run on and advise switching; on a more capable one, say so once and go on. Whom to tell, and who may tell you to go on: `docs/contribute/lifecycle.md`, "Which model does which work".
+
 ## 1. Plan the stack before the first edit
 
 - Write the implementation plan with one section per PR, bottom first. Head each section with the PR's title, its branch, and its base: `main` or the integration branch the plan names for the bottom PR, the branch below for every other.
@@ -20,6 +22,7 @@ A stack is a chain of dependent pull requests, each based on the branch of the o
 ## 2. Build from the bottom up
 
 - **With one subagent per PR**, start the next subagent once the PR below is self-reviewed and pushed, on a branch from that pushed branch and in a git worktree of its own. It need not wait for CI and the hosted review below, because the self-review leaves only a low chance of a change, and the subagent that built that PR still has the context to make it.
+- **Start every subagent on that kind of model**, a builder and a reviewer alike: say so in its instructions, and name a model of that kind on the dispatch (`docs/contribute/lifecycle.md`, "Which model does which work").
 - **Push a PR only once the PR below is settled** (the `shipping-prs` skill, step 6), because a change below costs a restack and a full CI run for every PR already pushed above it, and no CI run for a local branch. So at most one PR below is unsettled.
 - **When the PR below gains a commit before you push**, rebase your local branch on its pushed branch before the self-review and your full gate, so that both judge what you will push. When they ran already, rebase and have the review run again; the full gate only after a conflict.
 - **Building the stack alone, without subagents**, start the next PR only when the current one is settled, not on a local branch either, because once you have built a second you can no longer answer the review of the first.

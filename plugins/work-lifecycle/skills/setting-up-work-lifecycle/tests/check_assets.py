@@ -4,7 +4,9 @@ The files under ``assets/repo/`` are copies that an install puts into another
 repository unchanged. This script reports what must not be in them: a term or
 an issue number of the repository they came from, a path that names nothing
 after an install, a fact slot the manifest does not list, a file that does not
-parse, and a file whose name makes a tool act on it where it is stored.
+parse, a file whose name makes a tool act on it where it is stored, an asset
+that lacks its description of a kind of model, and the name of a Claude, GPT
+or Gemini model.
 
 Usage, from the root of the catalogue::
 
@@ -97,6 +99,25 @@ ALLOWED_ABSENT = frozenset(
     }
 )
 
+# The two descriptions of a kind of model, and the assets that each carry
+# theirs word for word. docs/contribute/lifecycle.md holds both, in one table.
+MODEL_PHRASES = {
+    "the most capable model you can run, "
+    "the one you keep for the hardest and longest-running work": (
+        "docs/contribute/lifecycle.md",
+        ".agents/skills/roadmapping/SKILL.md",
+    ),
+    "a model for complex, multi-step coding work on its own, "
+    "not one meant for lighter, well-scoped tasks": (
+        "docs/contribute/lifecycle.md",
+        "AGENTS.asset.md",
+        ".agents/skills/refining/SKILL.md",
+        ".agents/skills/self-reviewing/SKILL.md",
+        ".agents/skills/shipping-prs/SKILL.md",
+        ".agents/skills/stacking-prs/SKILL.md",
+    ),
+}
+
 GRILLING = ".agents/skills/grilling/SKILL.md"
 GRILLING_SHA256 = "f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb"
 
@@ -115,6 +136,12 @@ _TERM_RES = {
 # the next line's marker stands between), and a workflow's or hook's `run:`.
 _MAKE_RE = re.compile(r"(?:`|\brun: )make[\s#/]+[a-z]")
 _ISSUE_RE = re.compile(r"#\d+")
+# The kit describes a kind of model and names none, so that it holds for any
+# coding agent. The list holds the names an author is likely to write, not
+# every model's; a version may follow the name directly, as in "opus5".
+_MODEL_NAME_RE = re.compile(
+    r"(?<![a-z])(?:fable|opus|sonnet|haiku|gpt|gemini)(?![a-z])", re.IGNORECASE
+)
 _SLOT_RE = re.compile(r"@@FILL:(?P<name>[^@]*)@@")
 _FENCED_RE = re.compile(r"^\s*```.*?^\s*```", re.MULTILINE | re.DOTALL)
 _SPAN_RE = re.compile(r"`(?P<text>[^`]+)`")
@@ -171,6 +198,8 @@ def problems(root: Path) -> list[str]:
         *slots(root, MANIFEST),
         *unparsable(root),
         *changed_grilling(root),
+        *model_phrases(root),
+        *model_names(root),
     ]
 
 
@@ -213,6 +242,30 @@ def issue_numbers(root: Path) -> list[str]:
         for name, text in _texts(root)
         for match in _ISSUE_RE.finditer(text)
         if (name, match.group()) not in EXCEPTIONS
+    ]
+
+
+def model_phrases(root: Path) -> list[str]:
+    """Report an asset that lacks its description of a kind of model.
+
+    Line breaks and letter case are ignored.
+    """
+    found = []
+    for phrase, names in MODEL_PHRASES.items():
+        for name in names:
+            path = root / name
+            text = path.read_text(encoding="utf-8") if path.is_file() else ""
+            if phrase.lower() not in " ".join(text.split()).lower():
+                found.append(f'{name}:1: model phrases: lacks "{phrase}"')
+    return found
+
+
+def model_names(root: Path) -> list[str]:
+    """Report a Claude, GPT or Gemini model's name: the kit only describes a kind."""
+    return [
+        f"{name}:{_line(text, match.start())}: model names: {match.group()}"
+        for name, text in _texts(root)
+        for match in _MODEL_NAME_RE.finditer(text)
     ]
 
 

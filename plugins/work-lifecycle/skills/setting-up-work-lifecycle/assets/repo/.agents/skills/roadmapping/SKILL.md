@@ -16,6 +16,14 @@ nobody has looked at yet. Reviewers then correctly attack that precision, and
 the whole artefact loses credibility. The fix is not to plan more carefully.
 It is to plan at a declared resolution and defend it.
 
+## The kind of model to run on
+
+Charting, revisiting and refining a milestone ask for the most capable model
+you can run, the one you keep for the hardest and longest-running work. On a
+lighter one, stop before you start, say which model you run on and advise
+switching. Whom to tell, and who may tell you to go on:
+`docs/contribute/lifecycle.md`, "Which model does which work".
+
 ## The evidence rule
 
 This is the core of the skill and everything else follows from it. It governs
